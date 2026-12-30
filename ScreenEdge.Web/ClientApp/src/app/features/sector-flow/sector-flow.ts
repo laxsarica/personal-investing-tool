@@ -102,11 +102,12 @@ export class SectorFlowComponent implements OnInit {
 
   get totalFlow(): number { return this.sectorRows.reduce((sum, row) => sum + row.netEquityFlowCr, 0); }
   get inflowCount(): number { return this.sectorRows.filter(row => row.netEquityFlowCr > 0).length; }
+  get outflowCount(): number { return this.sectorRows.filter(row => row.netEquityFlowCr < 0).length; }
   get strongestInflow(): SectorViewRow | null {
-    return [...this.sectorRows].sort((a, b) => b.netEquityFlowCr - a.netEquityFlowCr)[0] ?? null;
+    return this.sectorRows.filter(row => row.netEquityFlowCr > 0).sort((a, b) => b.netEquityFlowCr - a.netEquityFlowCr)[0] ?? null;
   }
   get strongestOutflow(): SectorViewRow | null {
-    return [...this.sectorRows].sort((a, b) => a.netEquityFlowCr - b.netEquityFlowCr)[0] ?? null;
+    return this.sectorRows.filter(row => row.netEquityFlowCr < 0).sort((a, b) => a.netEquityFlowCr - b.netEquityFlowCr)[0] ?? null;
   }
   get flowMapRows(): SectorViewRow[] {
     return [...this.sectorRows].sort((a, b) => Math.abs(b.netEquityFlowCr) - Math.abs(a.netEquityFlowCr)).slice(0, 8);
@@ -153,6 +154,7 @@ export class SectorFlowComponent implements OnInit {
   }
   sign(value: number): string { return value > 0 ? '+' : value < 0 ? '−' : ''; }
   ratioText(value: number): string { return `${value > 0 ? '+' : ''}${value.toFixed(2)}%`; }
+  previousFlowText(value: number | null): string { return value === null ? '—' : `${this.sign(value)}₹${this.formatCr(value)}`; }
   trackPeriod(_: number, period: SectorFlowPeriod): string { return period.reportDate; }
 
   exportCsv(): void {

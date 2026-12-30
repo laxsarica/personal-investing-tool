@@ -34,9 +34,9 @@
     @if (view === 'overview') {
       <section class="cards">
         <article class="card"><div class="card-top"><span>Equity net flow</span><span class="metric-icon">Σ</span></div><div class="card-value" [class.good]="totalFlow > 0" [class.bad]="totalFlow < 0">{{ sign(totalFlow) }}₹{{ formatCr(totalFlow) }} Cr</div><div class="card-foot">Across sectors in selected period</div></article>
-        <article class="card"><div class="card-top"><span>Sectors with inflows</span><span class="metric-icon">↗</span></div><div class="card-value">{{ inflowCount }} / {{ sectorRows.length }}</div><div class="card-foot">{{ sectorRows.length - inflowCount }} sectors with outflow</div></article>
+        <article class="card"><div class="card-top"><span>Sectors with inflows</span><span class="metric-icon">↗</span></div><div class="card-value">{{ inflowCount }} / {{ sectorRows.length }}</div><div class="card-foot">{{ outflowCount }} sectors with outflow</div></article>
         <article class="card"><div class="card-top"><span>Strongest inflow</span><span class="metric-icon">↑</span></div><div class="card-value good sector-value">{{ strongestInflow?.sector ?? '—' }}</div><div class="card-foot">+₹{{ formatCr(strongestInflow?.netEquityFlowCr ?? 0) }} Cr · {{ (strongestInflow?.ratio ?? 0).toFixed(2) }}% of AUC</div></article>
-        <article class="card"><div class="card-top"><span>Strongest outflow</span><span class="metric-icon">↓</span></div><div class="card-value bad sector-value">{{ strongestOutflow?.sector ?? '—' }}</div><div class="card-foot">−₹{{ formatCr(strongestOutflow?.netEquityFlowCr ?? 0) }} Cr · {{ (strongestOutflow?.ratio ?? 0).toFixed(2) }}% of AUC</div></article>
+        <article class="card"><div class="card-top"><span>Strongest outflow</span><span class="metric-icon">↓</span></div><div class="card-value bad sector-value">{{ strongestOutflow?.sector ?? '—' }}</div><div class="card-foot">{{ strongestOutflow ? '−₹' + formatCr(strongestOutflow.netEquityFlowCr) + ' Cr · ' + strongestOutflow.ratio.toFixed(2) + '% of AUC' : 'No sector outflow this period' }}</div></article>
       </section>
 
       <section class="overview-grid">
@@ -72,7 +72,7 @@
                 <td><div class="sector-cell"><span class="sector-mark">{{ sectorInitials(row.sector) }}</span><div><strong>{{ row.sector }}</strong><small>FPI equity segment</small></div></div></td>
                 <td [class.pos-t]="row.netEquityFlowCr > 0" [class.neg-t]="row.netEquityFlowCr < 0"><strong>{{ sign(row.netEquityFlowCr) }}₹{{ formatCr(row.netEquityFlowCr) }}</strong></td>
                 <td [class.pos-t]="row.ratio > 0" [class.neg-t]="row.ratio < 0">{{ ratioText(row.ratio) }}</td>
-                <td [class.pos-t]="(row.previousFlowCr ?? 0) > 0" [class.neg-t]="(row.previousFlowCr ?? 0) < 0">{{ row.previousFlowCr === null ? '—' : sign(row.previousFlowCr) + '₹' + formatCr(row.previousFlowCr) }}</td>
+                <td [class.pos-t]="(row.previousFlowCr ?? 0) > 0" [class.neg-t]="(row.previousFlowCr ?? 0) < 0">{{ previousFlowText(row.previousFlowCr) }}</td>
                 <td><div class="spark" [attr.aria-label]="row.positivePeriods + ' recent positive periods'">@for (flow of row.recentFlows; track $index) { <b [class.neg]="flow < 0" [style.height.px]="sparkHeight(flow)"></b> }</div></td>
                 <td><span class="pill" [class.in]="row.positivePeriods === row.recentFlows.length" [class.out]="row.positivePeriods === 0" [class.watch]="row.positivePeriods > 0 && row.positivePeriods < row.recentFlows.length">{{ row.positivePeriods === row.recentFlows.length ? 'Persistent inflow' : row.positivePeriods === 0 ? 'Persistent outflow' : 'Mixed' }}</span></td>
               </tr>
