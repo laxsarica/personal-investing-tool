@@ -1,6 +1,6 @@
-<section class="flow-page">
-  <header class="heading">
-    <div><div class="eyebrow">Institutional activity · India</div><h1>FPI Sector Flow</h1><p class="sub">Where foreign money is moving across listed sectors</p></div>
+<section class="flow-page"F
+  <header class="heading"H
+    <div><div class="eyebrow">Institutional activity</div><h1>FPI Sector Flow</h1><p class="sub">Track where foreign portfolio flows are building, fading, or changing direction.</p></div>
     <div class="controlbar">
       @if (current) {
         <label for="period">Period</label>
@@ -26,9 +26,9 @@
       <span class="database-note">Stored in PostgreSQL@if (lastImportedAt) { · imported {{ lastImportedAt | date:'dd MMM yyyy, HH:mm' }} }</span>
     </div>
 
-    <nav class="view-switch" aria-label="Sector flow view">
-      <button [class.on]="view === 'overview'" [attr.aria-selected]="view === 'overview'" (click)="view = 'overview'">Overview</button>
-      <button [class.on]="view === 'matrix'" [attr.aria-selected]="view === 'matrix'" (click)="view = 'matrix'">Fortnight matrix</button>
+    <nav class="view-switch" role="tablist" aria-label="Sector flow views">
+      <button role="tab" [class.on]="view === 'overview'" [attr.aria-selected]="view === 'overview'" (click)="view = 'overview'">Overview</button>
+      <button role="tab" [class.on]="view === 'matrix'" [attr.aria-selected]="view === 'matrix'" (click)="view = 'matrix'">Fortnight matrix</button>
     </nav>
 
     @if (view === 'overview') {
@@ -41,17 +41,17 @@
 
       <section class="overview-grid">
         <article class="panel">
-          <div class="panel-head"><div><h2>Net FPI equity flow by sector</h2><div class="panel-desc">Largest absolute flows in the selected fortnight</div></div><div class="legend"><span><i class="legend-in"></i>Inflow</span><span><i class="legend-out"></i>Outflow</span></div></div>
+          <div class="panel-head"><div><h2>Net FPI equity flow by sector</h2><div class="panel-desc">Latest fortnight · ₹ crore · positive and negative flows shown from zero</div></div><div class="legend"><span><i class="legend-in"></i>Inflow</span><span><i class="legend-out"></i>Outflow</span></div></div>
           <div class="flow-map">
             @for (row of flowMapRows; track row.sector) {
               <div class="flow-row"><span class="sector-name" [title]="row.sector">{{ row.sector }}</span><span class="track"><span class="bar" [class.neg]="row.netEquityFlowCr < 0" [style.width.%]="barWidth(row.netEquityFlowCr)"></span></span><strong class="flow-num" [class.pos-t]="row.netEquityFlowCr > 0" [class.neg-t]="row.netEquityFlowCr < 0">{{ sign(row.netEquityFlowCr) }}₹{{ formatCr(row.netEquityFlowCr) }}</strong></div>
             }
           </div>
-          <div class="chart-foot"><span>Net equity segment · ₹ crore</span><span>Source: NSDL</span></div>
+          <div class="chart-foot"><span>Largest inflow to largest outflow</span><span>Source: NSDL</span></div>
         </article>
 
         <article class="panel">
-          <div class="panel-head"><div><h2>Rotation watch</h2><div class="panel-desc">Flow relative to sector equity AUC</div></div><button class="help-button" title="Repeated flow direction is a research cue, not a buy signal.">How to read</button></div>
+          <div class="panel-head"><div><h2>Rotation watch</h2><div class="panel-desc">Flow direction across recent periods</div></div><button class="help-button" title="Repeated flow direction is a research cue, not a buy signal.">How to read</button></div>
           <div class="rotation-list">
             @for (item of rotationItems; track item.sector; let i = $index) {
               <div class="rotation-item"><div class="rot-left"><span class="rank">{{ (i + 1).toString().padStart(2, '0') }}</span><div><div class="rot-title">{{ item.sector }}</div><div class="rot-caption">{{ item.positivePeriods }} of {{ item.recentFlows.length }} recent periods positive</div></div></div><span class="pill" [class.in]="item.tone === 'in'" [class.out]="item.tone === 'out'">{{ item.label }}</span></div>
@@ -62,7 +62,7 @@
 
       <article class="panel table-panel">
         <header class="table-header"><div><h2>Sector detail</h2><div class="panel-desc">Net FPI equity investment and flow scaled to AUC</div></div>
-          <div class="table-tools"><div class="tabs"><button class="tab" [class.on]="sortBy === 'flow'" (click)="sortBy = 'flow'">Net flow</button><button class="tab" [class.on]="sortBy === 'relative'" (click)="sortBy = 'relative'">Relative flow</button><button class="tab" [class.on]="sortBy === 'persistence'" (click)="sortBy = 'persistence'">Persistence</button></div><input class="search" type="search" placeholder="Search sector" (input)="search = $any($event.target).value"></div>
+          <div class="table-tools"><div class="tabs"><button class="tab" [class.on]="sortBy === 'flow'" (click)="sortBy = 'flow'">Net flow</button><button class="tab" [class.on]="sortBy === 'relative'" (click)="sortBy = 'relative'">Flow / AUC</button><button class="tab" [class.on]="sortBy === 'persistence'" (click)="sortBy = 'persistence'">Persistence</button></div><input class="search" type="search" placeholder="Search sector" (input)="search = $any($event.target).value"></div>
         </header>
         <div class="table-scroll"><table class="sector-table">
           <thead><tr><th>Sector</th><th>Net flow (₹ Cr)</th><th>Flow / AUC</th><th>Previous period</th><th>Recent flow</th><th>Direction</th></tr></thead>
@@ -84,7 +84,7 @@
       <section class="notes-grid"><article class="panel note-panel"><h2>How to read this screen</h2><p>Positive net investment means reported FPI equity holdings increased in that fortnight; negative means net selling. Flow/AUC scales that amount against the sector's equity assets under custody to compare sector sizes.</p><p>Rotation watch ranks relative flow and recent direction. It is an observation tool, not a standalone investment signal.</p></article><article class="panel note-panel"><h2>Data and limits</h2><p>NSDL publishes sector-wise FPI investment fortnightly. The latest available report can lag current market activity.</p><p>Sector classification follows the common industry classification used by NSDL. Sector flows do not identify individual stock purchases or sales.</p></article></section>
     } @else {
       <article class="panel matrix-panel">
-        <div class="matrix-top"><div><div class="eyebrow">Historical flow</div><h2>Fortnightly sector flow matrix</h2><div class="panel-desc">Imported NSDL reports · latest 12 available fortnights · INR crore</div></div><input class="search matrix-search" type="search" placeholder="Search sectors" (input)="matrixSearch = $any($event.target).value"></div>
+        <div class="matrix-top"><div><div class="eyebrow">Historical flow map</div><h2>Where is foreign money going?</h2><div class="panel-desc">Fortnightly sector-wise FPI equity flows · ₹ crore · latest period ending {{ current.reportDate | date:'d MMM yyyy' }}</div></div><input class="search matrix-search" type="search" aria-label="Find a sector in the matrix" placeholder="Find a sector…" (input)="matrixSearch = $any($event.target).value"></div>
         <div class="matrix-legend"><span><i class="legend-in"></i>Net inflow</span><span><i class="legend-out"></i>Net outflow</span><span>Shade shows relative flow size</span></div>
         <div class="matrix-scroll"><table class="matrix">
           <thead><tr><th>Sector</th>@for (period of periods; track trackPeriod($index, period); let i = $index) { <th [class.latest-col]="i === 0" [title]="period.periodLabel">{{ period.reportDate | date:'MMM d' }}</th> }<th>Streak</th></tr></thead>
@@ -100,7 +100,7 @@
             } @empty { <tr><td [attr.colspan]="periods.length + 2" class="empty">No sectors match that search.</td></tr> }
           </tbody>
         </table></div>
-        <footer>Report HTML and parsed sector records are stored in PostgreSQL. Missing values are not interpolated.</footer>
+        <footer class="matrix-foot">Color intensity shows flow size relative to other periods in this view. Streak counts consecutive periods in the latest flow direction. Report HTML and parsed sector records are stored in PostgreSQL.</footer>
       </article>
     }
   }
