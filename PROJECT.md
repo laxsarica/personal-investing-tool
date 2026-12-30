@@ -12,7 +12,7 @@
 | **Type** | Indian Stock Market Technical Screener Platform |
 | **Target Market** | NSE / BSE (Indian Equities) |
 | **Origin** | Extracted from MarketWeave (NebulaNest) |
-| **Scope** | Technical Screeners ONLY (no broker, no IFM, no data ingestion) |
+| **Scope** | NSE/BSE technical screeners, portfolio view, and market research tools |
 
 ---
 
@@ -101,10 +101,10 @@ ScreenEdge.sln
 - **Angular 20** — standalone components, no NgModules
 - **TypeScript 5.8** — strict mode
 - **Desktop-only**, light theme, data-dense, table-first layout
-- **Design system:** Tickertape-inspired density — data IS the interface
+- **Design system:** Light green investment dashboard with persistent left navigation, metric panels, and compact tables
 - **Fonts:** Inter (sans, UI labels) + JetBrains Mono (mono, all numeric data)
-- **Color palette:** Muted slate-blue accent (`#2B4C7E`), gain green (`#158443`), loss red (`#C4291C`)
-- **Key rule:** No animations, no card layouts for data, no pills/badges — hairline borders and colored text only
+- **Color palette:** Green accent (`#00A86B`), soft green selection (`#EAF8F1`), gain green (`#078052`), loss red (`#C25756`)
+- **Key rule:** Use compact metric panels for summaries and hairline-separated tables for detail; keep gains/losses readable by color
 - **No PrimeNG or heavy UI libraries** — vanilla CSS with design tokens
 
 ### Automation
