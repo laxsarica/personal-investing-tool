@@ -22,7 +22,7 @@ public sealed class NsdlSectorFlowService(
         var reportDates = await dbContext.SectorFlowReports.AsNoTracking()
             .OrderByDescending(report => report.ReportDate)
             .Select(report => report.ReportDate)
-            .Take(12)
+            .Take(24)
             .ToListAsync(cancellationToken);
 
         if (reportDates.Count == 0)
