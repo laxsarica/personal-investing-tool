@@ -336,7 +336,7 @@
     @for (item of stockNews; track item.id) {
     <div class="news-item">
       <div class="news-meta">
-        <span class="news-provider">{{ item.provider?.name }}</span>
+        <span class="news-provider">{{ item.provider.name }}</span>
         <span class="news-date">{{ formatNewsDate(item.published) }}</span>
         @if (item.paywall) { <span class="news-paywall-badge">Paywall</span> }
       </div>
