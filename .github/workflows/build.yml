@@ -1,0 +1,35 @@
+name: Build API and Angular
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build API and Angular
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ScreenEdge.Web/ClientApp/package-lock.json
+      - name: Restore .NET dependencies
+        run: dotnet restore ScreenEdge.sln
+      - name: Build .NET solution
+        run: dotnet build ScreenEdge.sln --configuration Release --no-restore
+      - name: Install Angular dependencies
+        run: npm ci
+        working-directory: ScreenEdge.Web/ClientApp
+      - name: Build Angular production bundle
+        run: npm run build -- --configuration production
+        working-directory: ScreenEdge.Web/ClientApp
