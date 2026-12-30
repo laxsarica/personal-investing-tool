@@ -62,6 +62,20 @@ export class SectorFlowComponent implements OnInit {
     return period.rows.find(row => row.sector === sector)?.netEquityFlowCr ?? null;
   }
 
+  streakFor(sector: string): string {
+    const periods = this.data?.periods ?? [];
+    const latest = this.flowAt(periods[0], sector);
+    if (latest === null || latest === 0) return '0× flat';
+    const direction = Math.sign(latest);
+    let count = 0;
+    for (const period of periods) {
+      const flow = this.flowAt(period, sector);
+      if (flow === null || Math.sign(flow) !== direction) break;
+      count++;
+    }
+    return `${count}× ${direction > 0 ? 'inflow' : 'outflow'}`;
+  }
+
   barWidth(value: number): number {
     const maximum = Math.max(...(this.current?.rows ?? []).map(row => Math.abs(row.netEquityFlowCr)), 1);
     return Math.max(2, Math.abs(value) / maximum * 100);

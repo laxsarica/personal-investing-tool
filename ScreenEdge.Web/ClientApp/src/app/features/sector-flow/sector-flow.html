@@ -45,9 +45,9 @@
                     {{ amount === null ? '—' : sign(amount) + '₹' + formatCr(amount) }}
                   </td>
                 }
-                <td>{{ sign(row.netEquityFlowCr) }} latest</td>
+                <td>{{ streakFor(row.sector) }}</td>
               </tr>
-            } @empty { <tr><td colspan="14" class="empty">No sectors match.</td></tr> }
+            } @empty { <tr><td [attr.colspan]="(data?.periods?.length ?? 0) + 2" class="empty">No sectors match.</td></tr> }
           </tbody>
         </table>
       </div>
