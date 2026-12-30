@@ -144,6 +144,12 @@ try
         "30 11 * * 1-5" // 5:00 PM IST (11:30 AM UTC), Monday to Friday (market closes 3:30 PM IST)
     );
 
+    RecurringJob.AddOrUpdate<NsdlSectorFlowService>(
+        "nsdl-sector-flow-sync",
+        service => service.SyncLastYearAsync(),
+        Cron.Weekly(DayOfWeek.Saturday, 3)
+    );
+
     RecurringJob.AddOrUpdate<FundamentalsSyncJob>(
         "weekly-fundamentals-sync", 
         x => x.SyncFundamentalsAsync(), 
@@ -166,6 +172,11 @@ using (var scope = app.Services.CreateScope())
         logger.LogInformation("Checking and applying pending database migrations...");
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         dbContext.Database.Migrate();
+        if (!await dbContext.SectorFlowReports.AnyAsync())
+        {
+            BackgroundJob.Enqueue<NsdlSectorFlowService>(service => service.SyncLastYearAsync());
+            logger.LogInformation("Queued the initial NSDL sector-flow import.");
+        }
         Console.WriteLine("[Startup] Database migrations applied successfully.");
         logger.LogInformation("Database migrations applied successfully.");
     }

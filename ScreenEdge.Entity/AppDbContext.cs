@@ -12,6 +12,8 @@ public class AppDbContext : DbContext
     public DbSet<StockFundamental> StockFundamentals { get; set; }
     public DbSet<Screener> Screeners { get; set; }
     public DbSet<ScreenerStrategy> ScreenerStrategies { get; set; }
+    public DbSet<SectorFlowReport> SectorFlowReports { get; set; }
+    public DbSet<SectorFlowSnapshot> SectorFlowSnapshots { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -22,6 +24,31 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<SectorFlowReport>(entity =>
+        {
+            entity.HasKey(report => report.Id);
+            entity.HasIndex(report => report.ReportDate).IsUnique();
+            entity.Property(report => report.ReportDate).HasColumnType("date");
+            entity.Property(report => report.PeriodStart).HasColumnType("date");
+            entity.Property(report => report.PeriodEnd).HasColumnType("date");
+            entity.Property(report => report.SourceUrl).IsRequired();
+            entity.Property(report => report.ContentSha256).IsRequired();
+            entity.Property(report => report.RawHtml).IsRequired();
+            entity.HasMany(report => report.Rows)
+                .WithOne(row => row.Report)
+                .HasForeignKey(row => row.SectorFlowReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SectorFlowSnapshot>(entity =>
+        {
+            entity.HasKey(row => row.Id);
+            entity.HasIndex(row => new { row.SectorFlowReportId, row.Sector }).IsUnique();
+            entity.Property(row => row.Sector).IsRequired();
+            entity.Property(row => row.NetEquityFlowCr).HasColumnType("numeric");
+            entity.Property(row => row.EquityAucCr).HasColumnType("numeric");
+        });
 
         modelBuilder.Entity<TickerHistory>(entity =>
         {

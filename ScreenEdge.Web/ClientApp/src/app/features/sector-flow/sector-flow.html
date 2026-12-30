@@ -1,74 +1,107 @@
 <section class="flow-page">
-  <header class="page-head">
-    <div>
-      <div class="eyebrow">Institutional activity · NSE/BSE sectors</div>
-      <h1>Where is foreign money going?</h1>
-      <p>Fortnightly FPI equity flows by sector, reported by NSDL. Flow is a research signal, not a buy/sell recommendation.</p>
+  <header class="heading">
+    <div><div class="eyebrow">Institutional activity · India</div><h1>FPI Sector Flow</h1><p class="sub">Where foreign money is moving across listed sectors</p></div>
+    <div class="controlbar">
+      @if (current) {
+        <label for="period">Period</label>
+        <select id="period" class="select" [value]="selectedPeriodIndex" (change)="selectedPeriodIndex = +$any($event.target).value">
+          @for (period of periods; track trackPeriod($index, period); let i = $index) { <option [value]="i">{{ period.periodLabel }}</option> }
+        </select>
+      }
+      <button class="btn" (click)="exportCsv()" [disabled]="!current">Export CSV</button>
+      <button class="btn primary" (click)="sync()" [disabled]="syncing">{{ syncing ? 'Downloading reports…' : 'Sync 12 months' }}</button>
     </div>
-    <button class="refresh" (click)="load()" [disabled]="loading">{{ loading ? 'Loading…' : 'Refresh data' }}</button>
   </header>
 
-  @if (loading) {
-    <div class="status">Loading the latest NSDL report and recent fortnights…</div>
-  } @else if (error) {
-    <div class="status error">{{ error }}</div>
-  } @else if (current) {
+  @if (syncMessage) { <div class="sync-message">{{ syncMessage }}</div> }
+  @if (loading) { <div class="status">Reading imported NSDL reports from the database…</div> }
+  @else if (error && !current) {
+    <div class="status"><span>{{ error }}</span><button class="btn primary" (click)="sync()" [disabled]="syncing">{{ syncing ? 'Downloading…' : 'Download and import reports' }}</button></div>
+  }
+  @else if (current) {
     <div class="source-line">
-      <span>Latest report period: <strong>{{ current.periodLabel }}</strong></span>
-      <a [href]="current.sourceUrl" target="_blank" rel="noopener">Open NSDL source ↗</a>
-      <span>Values in ₹ crore · NSDL data is published fortnightly and may lag the market</span>
+      <span class="dot"></span><strong>NSDL data · {{ current.periodLabel }}</strong>
+      <span>Fortnightly · INR crore</span>
+      <a [href]="current.sourceUrl" target="_blank" rel="noopener">Open source report ↗</a>
+      <span class="database-note">Stored in PostgreSQL@if (lastImportedAt) { · imported {{ lastImportedAt | date:'dd MMM yyyy, HH:mm' }} }</span>
     </div>
 
-    <section class="metrics">
-      <article><label>Equity net flow</label><strong [class.negative]="totalFlow < 0">{{ sign(totalFlow) }}₹{{ formatCr(totalFlow) }} Cr</strong><small>Sum across reported sectors</small></article>
-      <article><label>Sectors with inflow</label><strong>{{ inflows }} / {{ current.rows.length }}</strong><small>{{ current.rows.length - inflows }} sectors with outflow</small></article>
-      <article><label>Largest inflow</label><strong>{{ strongestInflow?.sector ?? '—' }}</strong><small>+₹{{ formatCr(strongestInflow?.netEquityFlowCr ?? 0) }} Cr</small></article>
-      <article><label>Largest outflow</label><strong>{{ strongestOutflow?.sector ?? '—' }}</strong><small>−₹{{ formatCr(strongestOutflow?.netEquityFlowCr ?? 0) }} Cr</small></article>
-    </section>
-
-    <nav class="view-tabs">
-      <button [class.active]="view === 'matrix'" (click)="view = 'matrix'">Fortnight matrix</button>
-      <button [class.active]="view === 'overview'" (click)="view = 'overview'">Latest period</button>
-      <label><input type="search" placeholder="Filter sectors" (input)="search = $any($event.target).value"> Search sectors</label>
+    <nav class="view-switch" aria-label="Sector flow view">
+      <button [class.on]="view === 'overview'" [attr.aria-selected]="view === 'overview'" (click)="view = 'overview'">Overview</button>
+      <button [class.on]="view === 'matrix'" [attr.aria-selected]="view === 'matrix'" (click)="view = 'matrix'">Fortnight matrix</button>
     </nav>
 
-    @if (view === 'matrix') {
-      <div class="table-wrap">
-        <table class="matrix">
-          <thead><tr><th>Sector</th>@for (period of data?.periods; track trackPeriod($index, period)) {<th>{{ period.periodLabel }}</th>}<th>Streak</th></tr></thead>
+    @if (view === 'overview') {
+      <section class="cards">
+        <article class="card"><div class="card-top"><span>Equity net flow</span><span class="metric-icon">Σ</span></div><div class="card-value" [class.good]="totalFlow > 0" [class.bad]="totalFlow < 0">{{ sign(totalFlow) }}₹{{ formatCr(totalFlow) }} Cr</div><div class="card-foot">Across sectors in selected period</div></article>
+        <article class="card"><div class="card-top"><span>Sectors with inflows</span><span class="metric-icon">↗</span></div><div class="card-value">{{ inflowCount }} / {{ sectorRows.length }}</div><div class="card-foot">{{ outflowCount }} sectors with outflow</div></article>
+        <article class="card"><div class="card-top"><span>Strongest inflow</span><span class="metric-icon">↑</span></div><div class="card-value good sector-value">{{ strongestInflow?.sector ?? '—' }}</div><div class="card-foot">+₹{{ formatCr(strongestInflow?.netEquityFlowCr ?? 0) }} Cr · {{ (strongestInflow?.ratio ?? 0).toFixed(2) }}% of AUC</div></article>
+        <article class="card"><div class="card-top"><span>Strongest outflow</span><span class="metric-icon">↓</span></div><div class="card-value bad sector-value">{{ strongestOutflow?.sector ?? '—' }}</div><div class="card-foot">{{ strongestOutflow ? '−₹' + formatCr(strongestOutflow.netEquityFlowCr) + ' Cr · ' + strongestOutflow.ratio.toFixed(2) + '% of AUC' : 'No sector outflow this period' }}</div></article>
+      </section>
+
+      <section class="overview-grid">
+        <article class="panel">
+          <div class="panel-head"><div><h2>Net FPI equity flow by sector</h2><div class="panel-desc">Largest absolute flows in the selected fortnight</div></div><div class="legend"><span><i class="legend-in"></i>Inflow</span><span><i class="legend-out"></i>Outflow</span></div></div>
+          <div class="flow-map">
+            @for (row of flowMapRows; track row.sector) {
+              <div class="flow-row"><span class="sector-name" [title]="row.sector">{{ row.sector }}</span><span class="track"><span class="bar" [class.neg]="row.netEquityFlowCr < 0" [style.width.%]="barWidth(row.netEquityFlowCr)"></span></span><strong class="flow-num" [class.pos-t]="row.netEquityFlowCr > 0" [class.neg-t]="row.netEquityFlowCr < 0">{{ sign(row.netEquityFlowCr) }}₹{{ formatCr(row.netEquityFlowCr) }}</strong></div>
+            }
+          </div>
+          <div class="chart-foot"><span>Net equity segment · ₹ crore</span><span>Source: NSDL</span></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><div><h2>Rotation watch</h2><div class="panel-desc">Flow relative to sector equity AUC</div></div><button class="help-button" title="Repeated flow direction is a research cue, not a buy signal.">How to read</button></div>
+          <div class="rotation-list">
+            @for (item of rotationItems; track item.sector; let i = $index) {
+              <div class="rotation-item"><div class="rot-left"><span class="rank">{{ (i + 1).toString().padStart(2, '0') }}</span><div><div class="rot-title">{{ item.sector }}</div><div class="rot-caption">{{ item.positivePeriods }} of {{ item.recentFlows.length }} recent periods positive</div></div></div><span class="pill" [class.in]="item.tone === 'in'" [class.out]="item.tone === 'out'">{{ item.label }}</span></div>
+            } @empty { <div class="empty">No sector flows in this period.</div> }
+          </div>
+        </article>
+      </section>
+
+      <article class="panel table-panel">
+        <header class="table-header"><div><h2>Sector detail</h2><div class="panel-desc">Net FPI equity investment and flow scaled to AUC</div></div>
+          <div class="table-tools"><div class="tabs"><button class="tab" [class.on]="sortBy === 'flow'" (click)="sortBy = 'flow'">Net flow</button><button class="tab" [class.on]="sortBy === 'relative'" (click)="sortBy = 'relative'">Relative flow</button><button class="tab" [class.on]="sortBy === 'persistence'" (click)="sortBy = 'persistence'">Persistence</button></div><input class="search" type="search" placeholder="Search sector" (input)="search = $any($event.target).value"></div>
+        </header>
+        <div class="table-scroll"><table class="sector-table">
+          <thead><tr><th>Sector</th><th>Net flow (₹ Cr)</th><th>Flow / AUC</th><th>Previous period</th><th>Recent flow</th><th>Direction</th></tr></thead>
           <tbody>
-            @for (row of rows; track row.sector) {
-              <tr><th>{{ row.sector }}</th>
-                @for (period of data?.periods; track trackPeriod($index, period)) {
-                  @let amount = flowAt(period, row.sector);
-                  <td [class.inflow]="(amount ?? 0) > 0" [class.outflow]="(amount ?? 0) < 0" [class.missing]="amount === null">
-                    {{ amount === null ? '—' : sign(amount) + '₹' + formatCr(amount) }}
-                  </td>
-                }
-                <td>{{ streakFor(row.sector) }}</td>
+            @for (row of sectorRows; track row.sector) {
+              <tr>
+                <td><div class="sector-cell"><span class="sector-mark">{{ sectorInitials(row.sector) }}</span><div><strong>{{ row.sector }}</strong><small>FPI equity segment</small></div></div></td>
+                <td [class.pos-t]="row.netEquityFlowCr > 0" [class.neg-t]="row.netEquityFlowCr < 0"><strong>{{ sign(row.netEquityFlowCr) }}₹{{ formatCr(row.netEquityFlowCr) }}</strong></td>
+                <td [class.pos-t]="row.ratio > 0" [class.neg-t]="row.ratio < 0">{{ ratioText(row.ratio) }}</td>
+                <td [class.pos-t]="(row.previousFlowCr ?? 0) > 0" [class.neg-t]="(row.previousFlowCr ?? 0) < 0">{{ previousFlowText(row.previousFlowCr) }}</td>
+                <td><div class="spark" [attr.aria-label]="row.positivePeriods + ' recent positive periods'">@for (flow of row.recentFlows; track $index) { <b [class.neg]="flow < 0" [style.height.px]="sparkHeight(flow)"></b> }</div></td>
+                <td><span class="pill" [class.in]="row.positivePeriods === row.recentFlows.length" [class.out]="row.positivePeriods === 0" [class.watch]="row.positivePeriods > 0 && row.positivePeriods < row.recentFlows.length">{{ row.positivePeriods === row.recentFlows.length ? 'Persistent inflow' : row.positivePeriods === 0 ? 'Persistent outflow' : 'Mixed' }}</span></td>
               </tr>
-            } @empty { <tr><td [attr.colspan]="(data?.periods?.length ?? 0) + 2" class="empty">No sectors match.</td></tr> }
+            } @empty { <tr><td colspan="6" class="empty">No sectors match that search.</td></tr> }
           </tbody>
-        </table>
-      </div>
+        </table></div>
+      </article>
+
+      <section class="notes-grid"><article class="panel note-panel"><h2>How to read this screen</h2><p>Positive net investment means reported FPI equity holdings increased in that fortnight; negative means net selling. Flow/AUC scales that amount against the sector's equity assets under custody to compare sector sizes.</p><p>Rotation watch ranks relative flow and recent direction. It is an observation tool, not a standalone investment signal.</p></article><article class="panel note-panel"><h2>Data and limits</h2><p>NSDL publishes sector-wise FPI investment fortnightly. The latest available report can lag current market activity.</p><p>Sector classification follows the common industry classification used by NSDL. Sector flows do not identify individual stock purchases or sales.</p></article></section>
     } @else {
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Sector</th><th>Net equity flow</th><th>Flow / AUC</th><th>Equity AUC</th><th>Relative flow</th><th>NSDL data</th></tr></thead>
+      <article class="panel matrix-panel">
+        <div class="matrix-top"><div><div class="eyebrow">Historical flow</div><h2>Fortnightly sector flow matrix</h2><div class="panel-desc">Imported NSDL reports · latest 12 available fortnights · INR crore</div></div><input class="search matrix-search" type="search" placeholder="Search sectors" (input)="matrixSearch = $any($event.target).value"></div>
+        <div class="matrix-legend"><span><i class="legend-in"></i>Net inflow</span><span><i class="legend-out"></i>Net outflow</span><span>Shade shows relative flow size</span></div>
+        <div class="matrix-scroll"><table class="matrix">
+          <thead><tr><th>Sector</th>@for (period of periods; track trackPeriod($index, period); let i = $index) { <th [class.latest-col]="i === 0" [title]="period.periodLabel">{{ period.reportDate | date:'MMM d' }}</th> }<th>Streak</th></tr></thead>
           <tbody>
-            @for (row of rows; track row.sector) {
+            @for (row of matrixRows; track row.sector) {
               <tr><th>{{ row.sector }}</th>
-                <td [class.inflow]="row.netEquityFlowCr > 0" [class.outflow]="row.netEquityFlowCr < 0">{{ sign(row.netEquityFlowCr) }}₹{{ formatCr(row.netEquityFlowCr) }} Cr</td>
-                <td [class.inflow]="flowRatio(row) > 0" [class.outflow]="flowRatio(row) < 0">{{ flowRatio(row) | number:'1.2-2' }}%</td>
-                <td>₹{{ formatCr(row.equityAucCr) }} Cr</td>
-                <td><div class="track"><i [class.outflow-bar]="row.netEquityFlowCr < 0" [style.width.%]="barWidth(row.netEquityFlowCr)"></i></div></td>
-                <td><a [href]="current.sourceUrl" target="_blank" rel="noopener">Report ↗</a></td>
+                @for (period of periods; track trackPeriod($index, period); let i = $index) {
+                  @let amount = flowAt(period, row.sector);
+                  <td [class]="heatClass(amount)" [class.latest-col]="i === 0" [title]="period.periodLabel + ': ' + (amount === null ? 'No data' : sign(amount) + '₹' + formatCr(amount) + ' Cr')">{{ amount === null ? '—' : sign(amount) + '₹' + formatCr(amount) }}</td>
+                }
+                <td><span class="matrix-streak" [class.sell]="streakFor(row.sector).includes('SELL')">{{ streakFor(row.sector) }}</span></td>
               </tr>
-            } @empty { <tr><td colspan="6" class="empty">No sectors match.</td></tr> }
+            } @empty { <tr><td [attr.colspan]="periods.length + 2" class="empty">No sectors match that search.</td></tr> }
           </tbody>
-        </table>
-      </div>
+        </table></div>
+        <footer>Report HTML and parsed sector records are stored in PostgreSQL. Missing values are not interpolated.</footer>
+      </article>
     }
-    <footer>Retrieved {{ data?.retrievedAtUtc | date:'medium' }} · Source: {{ data?.sourceName }} · AUC normalization is a scale reference, not a return measure.</footer>
   }
 </section>

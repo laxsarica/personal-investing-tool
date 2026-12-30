@@ -112,6 +112,75 @@ namespace ScreenEdge.Entity.Migrations
                     b.ToTable("Screeners");
                 });
 
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.SectorFlowReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ContentSha256")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ImportedAtUtc")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("PeriodEnd")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("ReportDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("RawHtml")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportDate")
+                        .IsUnique();
+
+                    b.ToTable("SectorFlowReports");
+                });
+
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.SectorFlowSnapshot", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("EquityAucCr")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("NetEquityFlowCr")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Sector")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("SectorFlowReportId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SectorFlowReportId", "Sector")
+                        .IsUnique();
+
+                    b.ToTable("SectorFlowSnapshots");
+                });
+
             modelBuilder.Entity("ScreenEdge.Entity.Entities.ScreenerStrategy", b =>
                 {
                     b.Property<long>("Id")
@@ -227,6 +296,22 @@ namespace ScreenEdge.Entity.Migrations
                             StrategyName = "RSISMACANDLE",
                             UpdatedAt = new DateTime(2026, 10, 18, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
+                });
+
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.SectorFlowSnapshot", b =>
+                {
+                    b.HasOne("ScreenEdge.Entity.Entities.SectorFlowReport", "Report")
+                        .WithMany("Rows")
+                        .HasForeignKey("SectorFlowReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Report");
+                });
+
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.SectorFlowReport", b =>
+                {
+                    b.Navigation("Rows");
                 });
 
             modelBuilder.Entity("ScreenEdge.Entity.Entities.StockFundamental", b =>
