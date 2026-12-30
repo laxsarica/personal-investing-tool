@@ -152,9 +152,9 @@
 
 /* Strategy badge glow when stock appears in multiple strategies */
 .badge-multi-strategy {
-  background: #e0f2fe !important;
-  color: #0369a1 !important;
-  border: 1px solid #7dd3fc;
+  background: #e8f8f0 !important;
+  color: #087b50 !important;
+  border: 1px solid #9bdfbd;
 }
 
 /* Star dot inside strategy badge */
@@ -299,12 +299,12 @@
 }
 
 .panel-tab.active {
-  color: var(--primary, #1d6ae5);
-  border-bottom-color: var(--primary, #1d6ae5);
+  color: var(--primary, var(--accent));
+  border-bottom-color: var(--accent);
 }
 
 .news-count-badge {
-  background: var(--primary, #1d6ae5);
+  background: var(--accent);
   color: #fff;
   font-size: 10px;
   font-weight: 700;

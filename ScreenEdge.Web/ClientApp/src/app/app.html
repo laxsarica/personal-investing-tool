@@ -1,23 +1,32 @@
 @if (authService.isLoggedIn) {
-  <nav class="nav-bar">
-    <div class="container nav-inner">
-      <div class="nav-left">
-        <span class="nav-brand text-heading">ScreenEdge</span>
-        <a routerLink="/screener" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
-        <a routerLink="/screener/history" routerLinkActive="active">History</a>
-        <a routerLink="/screener/jobs" routerLinkActive="active">Jobs</a>
-        <a routerLink="/portfolio" routerLinkActive="active">Portfolio</a>
-        <a routerLink="/sector-flow" routerLinkActive="active">Sector Flow</a>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-brand"><span class="brand-mark">S</span><span>Screen<span>Edge</span></span></div>
+      <div class="nav-label">Workspace</div>
+      <nav class="app-nav" aria-label="Main navigation">
+        <a routerLink="/screener" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-icon">◫</span><span>Dashboard</span></a>
+        <a routerLink="/screener/history" routerLinkActive="active"><span class="nav-icon">◷</span><span>History</span></a>
+        <a routerLink="/screener/jobs" routerLinkActive="active"><span class="nav-icon">↻</span><span>Jobs</span></a>
+        <a routerLink="/portfolio" routerLinkActive="active"><span class="nav-icon">▤</span><span>Portfolio</span></a>
+        <a routerLink="/sector-flow" routerLinkActive="active"><span class="nav-icon">◉</span><span>Sector Flow</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">Personal investing workspace<br>Market data and research tools</div>
+        <div class="profile-row">
+          <div class="profile-avatar">{{ authService.username.slice(0, 1).toUpperCase() }}</div>
+          <div class="profile-name"><strong>{{ authService.username }}</strong><span>Personal account</span></div>
+          <button class="logout-button" (click)="logout()" title="Log out" aria-label="Log out">↗</button>
+        </div>
       </div>
-      <div class="nav-right">
-        <span class="text-secondary">{{ authService.username }}</span>
-        <button class="btn" (click)="logout()">Logout</button>
-      </div>
+    </aside>
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="workspace-label">Workspace <strong> / Investing tools</strong></div>
+        <div class="topbar-tag"><span class="status-dot"></span>Market workspace</div>
+      </header>
+      <main class="app-content"><router-outlet /></main>
     </div>
-  </nav>
-  <main class="container">
-    <router-outlet />
-  </main>
+  </div>
 } @else {
   <router-outlet />
 }
