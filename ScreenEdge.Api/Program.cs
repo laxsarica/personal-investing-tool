@@ -146,7 +146,7 @@ try
 
     RecurringJob.AddOrUpdate<NsdlSectorFlowService>(
         "nsdl-sector-flow-sync",
-        service => service.SyncLastYearAsync(),
+        service => service.SyncLastYearAsync(System.Threading.CancellationToken.None),
         Cron.Weekly(DayOfWeek.Saturday, 3)
     );
 
@@ -174,7 +174,7 @@ using (var scope = app.Services.CreateScope())
         dbContext.Database.Migrate();
         if (!await dbContext.SectorFlowReports.AnyAsync())
         {
-            BackgroundJob.Enqueue<NsdlSectorFlowService>(service => service.SyncLastYearAsync());
+            BackgroundJob.Enqueue<NsdlSectorFlowService>(service => service.SyncLastYearAsync(System.Threading.CancellationToken.None));
             logger.LogInformation("Queued the initial NSDL sector-flow import.");
         }
         Console.WriteLine("[Startup] Database migrations applied successfully.");
