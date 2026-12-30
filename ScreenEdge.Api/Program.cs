@@ -31,6 +31,12 @@ var connectionString = ResolvePostgresConnectionString(builder.Configuration);
 
 // Register IHttpClientFactory (used by NewsController to proxy TradingView news)
 builder.Services.AddHttpClient();
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<NsdlSectorFlowService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("ScreenEdge-sector-flow/1.0");
+});
 
 // Add Yahoo Finance service (uses static YahooFinanceApi library - no HttpClient needed)
 builder.Services.AddScoped<YahooFinanceService>();

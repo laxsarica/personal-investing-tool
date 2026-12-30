@@ -17,6 +17,11 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'sector-flow',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/sector-flow/sector-flow').then(m => m.SectorFlowComponent)
+  },
+  {
     path: 'portfolio',
     canActivate: [authGuard],
     loadComponent: () => import('./features/portfolio/portfolio').then(m => m.PortfolioComponent)
