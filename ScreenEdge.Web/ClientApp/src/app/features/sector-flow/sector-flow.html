@@ -1,0 +1,74 @@
+<section class="flow-page">
+  <header class="page-head">
+    <div>
+      <div class="eyebrow">Institutional activity · NSE/BSE sectors</div>
+      <h1>Where is foreign money going?</h1>
+      <p>Fortnightly FPI equity flows by sector, reported by NSDL. Flow is a research signal, not a buy/sell recommendation.</p>
+    </div>
+    <button class="refresh" (click)="load()" [disabled]="loading">{{ loading ? 'Loading…' : 'Refresh data' }}</button>
+  </header>
+
+  @if (loading) {
+    <div class="status">Loading the latest NSDL report and recent fortnights…</div>
+  } @else if (error) {
+    <div class="status error">{{ error }}</div>
+  } @else if (current) {
+    <div class="source-line">
+      <span>Latest report period: <strong>{{ current.periodLabel }}</strong></span>
+      <a [href]="current.sourceUrl" target="_blank" rel="noopener">Open NSDL source ↗</a>
+      <span>Values in ₹ crore · NSDL data is published fortnightly and may lag the market</span>
+    </div>
+
+    <section class="metrics">
+      <article><label>Equity net flow</label><strong [class.negative]="totalFlow < 0">{{ sign(totalFlow) }}₹{{ formatCr(totalFlow) }} Cr</strong><small>Sum across reported sectors</small></article>
+      <article><label>Sectors with inflow</label><strong>{{ inflows }} / {{ current.rows.length }}</strong><small>{{ current.rows.length - inflows }} sectors with outflow</small></article>
+      <article><label>Largest inflow</label><strong>{{ strongestInflow?.sector ?? '—' }}</strong><small>+₹{{ formatCr(strongestInflow?.netEquityFlowCr ?? 0) }} Cr</small></article>
+      <article><label>Largest outflow</label><strong>{{ strongestOutflow?.sector ?? '—' }}</strong><small>−₹{{ formatCr(strongestOutflow?.netEquityFlowCr ?? 0) }} Cr</small></article>
+    </section>
+
+    <nav class="view-tabs">
+      <button [class.active]="view === 'matrix'" (click)="view = 'matrix'">Fortnight matrix</button>
+      <button [class.active]="view === 'overview'" (click)="view = 'overview'">Latest period</button>
+      <label><input type="search" placeholder="Filter sectors" (input)="search = $any($event.target).value"> Search sectors</label>
+    </nav>
+
+    @if (view === 'matrix') {
+      <div class="table-wrap">
+        <table class="matrix">
+          <thead><tr><th>Sector</th>@for (period of data?.periods; track trackPeriod($index, period)) {<th>{{ period.periodLabel }}</th>}<th>Streak</th></tr></thead>
+          <tbody>
+            @for (row of rows; track row.sector) {
+              <tr><th>{{ row.sector }}</th>
+                @for (period of data?.periods; track trackPeriod($index, period)) {
+                  @let amount = flowAt(period, row.sector);
+                  <td [class.inflow]="(amount ?? 0) > 0" [class.outflow]="(amount ?? 0) < 0" [class.missing]="amount === null">
+                    {{ amount === null ? '—' : sign(amount) + '₹' + formatCr(amount) }}
+                  </td>
+                }
+                <td>{{ sign(row.netEquityFlowCr) }} latest</td>
+              </tr>
+            } @empty { <tr><td colspan="14" class="empty">No sectors match.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sector</th><th>Net equity flow</th><th>Flow / AUC</th><th>Equity AUC</th><th>Relative flow</th><th>NSDL data</th></tr></thead>
+          <tbody>
+            @for (row of rows; track row.sector) {
+              <tr><th>{{ row.sector }}</th>
+                <td [class.inflow]="row.netEquityFlowCr > 0" [class.outflow]="row.netEquityFlowCr < 0">{{ sign(row.netEquityFlowCr) }}₹{{ formatCr(row.netEquityFlowCr) }} Cr</td>
+                <td [class.inflow]="flowRatio(row) > 0" [class.outflow]="flowRatio(row) < 0">{{ flowRatio(row) | number:'1.2-2' }}%</td>
+                <td>₹{{ formatCr(row.equityAucCr) }} Cr</td>
+                <td><div class="track"><i [class.outflow-bar]="row.netEquityFlowCr < 0" [style.width.%]="barWidth(row.netEquityFlowCr)"></i></div></td>
+                <td><a [href]="current.sourceUrl" target="_blank" rel="noopener">Report ↗</a></td>
+              </tr>
+            } @empty { <tr><td colspan="6" class="empty">No sectors match.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    }
+    <footer>Retrieved {{ data?.retrievedAtUtc | date:'medium' }} · Source: {{ data?.sourceName }} · AUC normalization is a scale reference, not a return measure.</footer>
+  }
+</section>
