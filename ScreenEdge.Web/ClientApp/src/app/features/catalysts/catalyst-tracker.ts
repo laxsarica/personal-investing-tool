@@ -43,6 +43,7 @@ export class CatalystTrackerComponent implements OnInit {
 
   clearFilters(): void { this.search = ''; this.eventType = ''; this.from = ''; this.to = ''; this.load(); }
   symbols(event: CatalystEvent): string { return event.stocks.map(stock => stock.symbol).join(', ') || '—'; }
+  sectorsLabel(event: CatalystEvent): string { return event.stocks.map(stock => stock.sector).join(', '); }
   ratio(event: CatalystEvent): number | null { return event.stocks.find(stock => stock.orderToRevenuePercent !== null)?.orderToRevenuePercent ?? null; }
   orderCr(event: CatalystEvent): string { return event.orderValue === null ? '—' : (event.orderValue / 10000000).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
   dateLabel(value: string): string { return new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
