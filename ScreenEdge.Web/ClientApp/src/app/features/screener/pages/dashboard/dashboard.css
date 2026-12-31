@@ -505,3 +505,37 @@ a.news-title:hover {
     width: 100%;
   }
 }
+
+
+.screener-page-heading {
+  padding: 22px 0 18px;
+}
+
+.screener-page-heading .eyebrow {
+  margin-bottom: 4px;
+  color: #087b50;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.screener-page-heading h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.screener-page-heading p {
+  margin: 7px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .screener-page-heading {
+    padding: 18px 0 14px;
+  }
+}
