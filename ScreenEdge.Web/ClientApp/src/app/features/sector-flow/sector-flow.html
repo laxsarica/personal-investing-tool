@@ -5,7 +5,7 @@
       @if (current) {
         <label for="period">Period</label>
         <select id="period" class="select" [value]="selectedPeriodIndex" (change)="selectedPeriodIndex = +$any($event.target).value">
-          @for (period of periods; track trackPeriod($index, period); let i = $index) { <option [value]="i">{{ period.periodLabel }}</option> }
+          @for (period of periods; track trackPeriod($index, period); let i = $index) { <option [value]="i">{{ period.reportDate | date:'MMM d-yyyy' }}</option> }
         </select>
       }
       <button class="btn" (click)="exportCsv()" [disabled]="!current">Export CSV</button>
