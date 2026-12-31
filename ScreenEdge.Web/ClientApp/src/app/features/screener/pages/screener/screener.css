@@ -406,6 +406,7 @@ a.news-title:hover {
 /* Match the Fortnight Matrix's compact, dark-header data grid. */
 .screener-layout .table-container {
   min-width: 0;
+  max-height: 650px;
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: 10px;
