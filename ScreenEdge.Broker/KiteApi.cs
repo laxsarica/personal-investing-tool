@@ -24,11 +24,10 @@ public static class KiteApi
         var client = new RestClient(BaseUrl);
         var request = GetRequest("/portfolio/holdings", apiKey, accessToken);
         var response = client.Execute(request);
-        if (response.IsSuccessful && response.Content != null)
-        {
-            return JsonConvert.DeserializeObject<KiteResponse<List<KiteHolding>>>(response.Content);
-        }
-        return null;
+        if (string.IsNullOrWhiteSpace(response.Content))
+            return null;
+
+        return JsonConvert.DeserializeObject<KiteResponse<List<KiteHolding>>>(response.Content);
     }
 
     public static KiteResponse<KitePositionData> GetPositions(string apiKey, string accessToken)
