@@ -22,7 +22,7 @@
     </div>
     @if (error) { <div class="notice failure" role="alert">{{ error }}</div> }
     <div class="table-wrap">
-      <table><thead><tr><th>SYMBOL / SECTOR</th><th>EVENT</th><th>DATE</th><th>ORDER (₹ CR)</th><th>ORDER / REVENUE</th><th>SOURCE</th></tr></thead>
+      <table class="tracker-table"><thead><tr><th>SYMBOL / SECTOR</th><th>EVENT</th><th>DATE</th><th>ORDER (₹ CR)</th><th>ORDER / REVENUE</th><th>SOURCE</th></tr></thead>
         <tbody>
           @if (loading) { <tr><td class="empty-row" colspan="6">Loading catalyst records…</td></tr> }
           @else if (!events.length) { <tr><td class="empty-row" colspan="6">No catalyst records yet. POST a verified event to the API to begin tracking.</td></tr> }
