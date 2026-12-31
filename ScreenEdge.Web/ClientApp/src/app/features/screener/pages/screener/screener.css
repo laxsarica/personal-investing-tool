@@ -410,7 +410,7 @@ a.news-title:hover {
   border: 1px solid var(--border);
   border-radius: 10px;
   background: #f7f9f8;
-  scrollbar-width: thin;
+  margin-top: 12px;
 }
 
 .screener-layout .screener-table {
