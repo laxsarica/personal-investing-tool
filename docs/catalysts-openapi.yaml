@@ -1,0 +1,260 @@
+openapi: 3.1.0
+info:
+  title: NebulaFund Catalyst API
+  version: 1.0.0
+  description: |
+    Public, unauthenticated API for submitting and reading qualified catalyst records.
+    Send monetary amounts in actual INR, not crores. The server derives an idempotency key
+    from event type, title, source URL, and announcement timestamp.
+servers:
+  - url: https://screener.getvoroa.com
+    description: ScreenEdge production host
+paths:
+  /api/catalysts:
+    post:
+      operationId: submitCatalyst
+      summary: Submit a qualified catalyst and its stock mappings
+      description: Creates an event or updates the existing matching event. Safe to retry the same event.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalystSubmission'
+      responses:
+        '201':
+          description: Catalyst created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalystEvent'
+        '200':
+          description: Matching catalyst updated; no duplicate event was created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalystEvent'
+        '400':
+          description: Invalid event or stock mapping
+    get:
+      operationId: searchCatalysts
+      summary: Search and filter catalyst events
+      parameters:
+        - name: eventType
+          in: query
+          schema:
+            type: string
+            enum: [ORDER, POLICY, NSE_LISTING]
+        - name: symbol
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: Matching catalyst events and summary counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalystSearchResponse'
+  /api/catalysts/{symbol}/history:
+    get:
+      operationId: getCatalystHistory
+      summary: Get catalysts and performance history for one stock symbol
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Catalyst and performance history for the symbol
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CatalystEvent'
+components:
+  schemas:
+    CatalystSubmission:
+      type: object
+      required: [eventType, eventStage, title, announcementDate, sourceUrl, sourceType]
+      properties:
+        eventType:
+          type: string
+          enum: [ORDER, POLICY, NSE_LISTING]
+        eventStage:
+          type: string
+          maxLength: 50
+        title:
+          type: string
+        description:
+          type: [string, 'null']
+        announcementDate:
+          type: string
+          format: date-time
+        effectiveDate:
+          type: [string, 'null']
+          format: date
+        orderValue:
+          type: [number, 'null']
+          description: Actual INR, not crores.
+        sourceUrl:
+          type: string
+          format: uri
+        sourceType:
+          type: string
+          maxLength: 30
+        earningsImpact:
+          type: [string, 'null']
+        risks:
+          type: [string, 'null']
+        stocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalystStockSubmission'
+    CatalystStockSubmission:
+      type: object
+      required: [symbol]
+      properties:
+        symbol:
+          type: string
+          maxLength: 30
+          description: Must exist in the app's distinct stock master.
+        sector:
+          type: string
+          maxLength: 100
+          description: Optional when the symbol already has a Sector Mapping.
+        annualRevenue:
+          type: [number, 'null']
+          description: Actual INR, not crores.
+        revenuePeriod:
+          type: [string, 'null']
+          maxLength: 20
+        orderToRevenuePercent:
+          type: [number, 'null']
+          description: If omitted, derived from orderValue and annualRevenue when both are supplied.
+        impactDescription:
+          type: [string, 'null']
+        beneficiaryType:
+          type: string
+          enum: [CONFIRMED, POTENTIAL]
+          description: Defaults to POTENTIAL for policy events and CONFIRMED for other event types.
+    CatalystEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        eventStage:
+          type: string
+        title:
+          type: string
+        description:
+          type: [string, 'null']
+        announcementDate:
+          type: string
+          format: date-time
+        effectiveDate:
+          type: [string, 'null']
+          format: date
+        orderValue:
+          type: [number, 'null']
+        sourceUrl:
+          type: string
+        sourceType:
+          type: string
+        earningsImpact:
+          type: [string, 'null']
+        risks:
+          type: [string, 'null']
+        createdAt:
+          type: string
+          format: date-time
+        stocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalystStock'
+    CatalystStock:
+      allOf:
+        - $ref: '#/components/schemas/CatalystStockSubmission'
+        - type: object
+          properties:
+            performance:
+              oneOf:
+                - $ref: '#/components/schemas/CatalystPerformance'
+                - type: 'null'
+    CatalystPerformance:
+      type: object
+      properties:
+        basePriceDate:
+          type: [string, 'null']
+          format: date
+        basePrice:
+          type: [number, 'null']
+        price1D:
+          type: [number, 'null']
+        price7D:
+          type: [number, 'null']
+        price30D:
+          type: [number, 'null']
+        price90D:
+          type: [number, 'null']
+        return1D:
+          type: [number, 'null']
+        return7D:
+          type: [number, 'null']
+        return30D:
+          type: [number, 'null']
+        return90D:
+          type: [number, 'null']
+        lastUpdatedAt:
+          type: [string, 'null']
+          format: date-time
+    CatalystSearchResponse:
+      type: object
+      properties:
+        totalEvents:
+          type: integer
+        uniqueStocks:
+          type: integer
+        orderEvents:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalystEvent'
