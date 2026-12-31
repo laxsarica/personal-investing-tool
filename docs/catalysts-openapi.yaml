@@ -148,11 +148,11 @@ components:
         symbol:
           type: string
           maxLength: 30
-          description: Must exist in the app's distinct stock master.
+          description: Existing symbols are matched to stock master. A missing symbol is created automatically for NSE_LISTING events.
         sector:
           type: string
           maxLength: 100
-          description: Optional when the symbol already has a Sector Mapping.
+          description: Required for a new NSE listing unless the stock already has a Sector Mapping.
         annualRevenue:
           type: [number, 'null']
           description: Actual INR, not crores.
@@ -164,6 +164,15 @@ components:
           description: If omitted, derived from orderValue and annualRevenue when both are supplied.
         impactDescription:
           type: [string, 'null']
+        companyName:
+          type: [string, 'null']
+          description: Company name to save when creating a stock-master row for a new NSE listing.
+        bseCode:
+          type: [string, 'null']
+          description: BSE scrip code for a new or existing NSE listing.
+        isin:
+          type: [string, 'null']
+          description: ISIN for a new or existing NSE listing.
         beneficiaryType:
           type: string
           enum: [CONFIRMED, POTENTIAL]
