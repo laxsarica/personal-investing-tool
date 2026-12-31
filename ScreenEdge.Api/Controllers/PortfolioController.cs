@@ -37,8 +37,11 @@ public class PortfolioController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to fetch holdings");
-            return Ok(Array.Empty<HoldingResponse>());
+            _logger.LogError(ex, "Failed to fetch {Broker} holdings", broker);
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                message = $"Failed to fetch holdings from {broker}. {ex.Message}"
+            });
         }
     }
 
