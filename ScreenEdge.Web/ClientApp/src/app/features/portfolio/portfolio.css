@@ -94,3 +94,15 @@
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
+
+/* Align text labels left and financial figures right in both portfolio tables. */
+.holdings-table th:nth-child(1), .holdings-table td:nth-child(1),
+.holdings-table th:nth-child(2), .holdings-table td:nth-child(2),
+.positions-table th:nth-child(1), .positions-table td:nth-child(1),
+.positions-table th:nth-child(2), .positions-table td:nth-child(2),
+.positions-table th:nth-child(3), .positions-table td:nth-child(3) { text-align: left; }
+.holdings-table th:nth-child(n+3), .holdings-table td:nth-child(n+3),
+.positions-table th:nth-child(n+4), .positions-table td:nth-child(n+4) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
