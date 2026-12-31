@@ -15,7 +15,7 @@
     </div>
     @if (error) { <div class="notice failure" role="alert">{{ error }}</div> }
     <div class="table-wrap">
-      <table><thead><tr><th>SYMBOL</th><th>CATALYST</th><th>DATE</th><th>1D</th><th>7D</th><th>30D</th><th>90D</th><th>BASE PRICE DATE</th></tr></thead>
+      <table class="performance-table"><thead><tr><th>SYMBOL</th><th>CATALYST</th><th>DATE</th><th>1D</th><th>7D</th><th>30D</th><th>90D</th><th>BASE PRICE DATE</th></tr></thead>
         <tbody>
           @if (loading) { <tr><td class="empty-row" colspan="8">Loading performance…</td></tr> }
           @else if (!rows.length) { <tr><td class="empty-row" colspan="8">No mapped catalyst records yet.</td></tr> }
