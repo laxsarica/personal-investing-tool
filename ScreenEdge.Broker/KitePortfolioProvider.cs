@@ -20,7 +20,16 @@ public class KitePortfolioProvider : IBrokerPortfolioProvider
     public Task<List<HoldingResponse>> GetHoldingsAsync()
     {
         var response = KiteApi.GetHoldings(_creds.KiteApiKey, _creds.KiteAccessToken);
-        if (response == null || response.status != "success" || response.data == null)
+        if (response == null)
+            throw new InvalidOperationException("Kite did not return a holdings response.");
+
+        if (!string.Equals(response.status, "success", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(
+                string.IsNullOrWhiteSpace(response.message)
+                    ? "Kite rejected the holdings request."
+                    : response.message);
+
+        if (response.data == null)
             return Task.FromResult(new List<HoldingResponse>());
 
         var mappedHoldings = response.data.Select(k => new HoldingResponse
