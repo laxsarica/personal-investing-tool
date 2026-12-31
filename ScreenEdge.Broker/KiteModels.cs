@@ -4,7 +4,9 @@ namespace ScreenEdge.Broker.Kite;
 
 public class KiteResponse<T>
 {
-    public string status { get; set; }
+    public string status { get; set; } = string.Empty;
+    public string message { get; set; } = string.Empty;
+    public string error_type { get; set; } = string.Empty;
     public T data { get; set; }
 }
 
