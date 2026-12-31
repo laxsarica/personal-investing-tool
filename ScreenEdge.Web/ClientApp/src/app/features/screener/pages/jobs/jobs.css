@@ -14,3 +14,11 @@
   padding: var(--space-5);
   color: var(--text-secondary);
 }
+
+
+.jobs-table th:first-child, .jobs-table td:first-child { text-align: center; }
+.jobs-table th:nth-child(2), .jobs-table td:nth-child(2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.jobs-table th:nth-child(3), .jobs-table td:nth-child(3) { text-align: left; }

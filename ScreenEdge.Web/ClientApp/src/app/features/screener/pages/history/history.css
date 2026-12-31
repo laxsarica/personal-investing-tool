@@ -32,3 +32,14 @@
   padding: var(--space-5);
   color: var(--text-secondary);
 }
+
+
+/* Text columns stay left; dates are centered; numeric observations align right. */
+.history-table th:nth-child(1), .history-table td:nth-child(1),
+.history-table th:nth-child(4), .history-table td:nth-child(4) { text-align: center; }
+.history-table th:nth-child(2), .history-table td:nth-child(2),
+.history-table th:nth-child(3), .history-table td:nth-child(3) { text-align: left; }
+.history-table th:nth-child(n+5), .history-table td:nth-child(n+5) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

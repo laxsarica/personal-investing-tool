@@ -1,1 +1,15 @@
 :host{display:block}
+
+/* Keep the sector label left, numeric flow values right, and visual states centered. */
+.sector-table th:first-child, .sector-table td:first-child,
+.matrix tbody th:first-child { text-align: left; }
+.sector-table th:nth-child(2), .sector-table td:nth-child(2),
+.sector-table th:nth-child(3), .sector-table td:nth-child(3),
+.sector-table th:nth-child(4), .sector-table td:nth-child(4) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sector-table th:nth-child(5), .sector-table td:nth-child(5),
+.sector-table th:nth-child(6), .sector-table td:nth-child(6),
+.matrix thead th:not(:first-child), .matrix tbody td:last-child { text-align: center; }
+.matrix tbody td:not(:last-child) { text-align: right; font-variant-numeric: tabular-nums; }

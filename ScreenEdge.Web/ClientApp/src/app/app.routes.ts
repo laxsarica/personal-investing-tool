@@ -12,16 +12,17 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', loadComponent: () => import('./features/screener/pages/dashboard/dashboard').then(m => m.DashboardComponent) },
-      { path: 'history', loadComponent: () => import('./features/screener/pages/history/history').then(m => m.HistoryComponent) },
-      { path: 'jobs', loadComponent: () => import('./features/screener/pages/jobs/jobs').then(m => m.JobsComponent) },
+      { path: 'history', redirectTo: '/data-center/history', pathMatch: 'full' },
+      { path: 'jobs', redirectTo: '/data-center/jobs', pathMatch: 'full' },
     ]
   },
   {
     path: 'data-center',
     canActivate: [authGuard],
     children: [
+      { path: 'history', loadComponent: () => import('./features/screener/pages/history/history').then(m => m.HistoryComponent) },
+      { path: 'jobs', loadComponent: () => import('./features/screener/pages/jobs/jobs').then(m => m.JobsComponent) },
       { path: 'sector-mapping', loadComponent: () => import('./features/sector-mapping/sector-mapping').then(m => m.SectorMappingComponent) },
-
     ]
   },
   { path: 'catalysts/performance', canActivate: [authGuard], loadComponent: () => import('./features/catalysts/catalyst-performance').then(m => m.CatalystPerformanceComponent) },

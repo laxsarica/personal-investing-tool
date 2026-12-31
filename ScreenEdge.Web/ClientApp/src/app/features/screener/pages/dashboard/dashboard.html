@@ -149,7 +149,7 @@
   <!-- Main Content Area -->
   <div class="main-content">
     <div class="main-header">
-      <div class="main-title">My Screener</div>
+      <div class="main-title">Screener</div>
       <div class="header-actions">
         <button class="btn-icon" title="Edit Screenr (Coming Soon)"><i class="ri-pencil-line"></i></button>
         <button class="btn-icon" title="Share Screenr (Coming Soon)"><i class="ri-share-line"></i></button>
@@ -173,7 +173,7 @@
       @if (loading) {
       <div class="loading">Loading...</div>
       } @else {
-      <table>
+      <table class="screener-table">
         <thead>
           <tr>
             <th [class.sort-active]="sortColumn === 'symbol'" (click)="sort('symbol')">
@@ -236,7 +236,7 @@
           }
           @if (filteredResults.length === 0) {
           <tr>
-            <td colspan="9" class="text-col text-secondary" style="text-align:center;padding:var(--space-5)">
+            <td colspan="10" class="text-col text-secondary" style="text-align:center;padding:var(--space-5)">
               No results found
             </td>
           </tr>
