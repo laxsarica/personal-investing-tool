@@ -56,6 +56,30 @@ namespace ScreenEdge.Entity.Migrations
                     b.ToTable("DistinctStocks");
                 });
 
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.StockSectorMapping", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Sector")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Symbol")
+                        .IsUnique();
+
+                    b.ToTable("StockSectorMappings");
+                });
+
             modelBuilder.Entity("ScreenEdge.Entity.Entities.Screener", b =>
                 {
                     b.Property<long>("Id")

@@ -10,9 +10,20 @@ import { AuthService } from './core/services/auth.service';
   styleUrl: './app.css'
 })
 export class AppComponent implements OnInit {
+  dataCenterExpanded = false;
+
   constructor(public authService: AuthService, private router: Router) {}
 
+  get isDataCenterRoute(): boolean {
+    return this.router.url.startsWith('/data-center');
+  }
+
+  toggleDataCenter(): void {
+    this.dataCenterExpanded = !this.dataCenterExpanded;
+  }
+
   ngOnInit(): void {
+    this.dataCenterExpanded = this.isDataCenterRoute;
     // Intercept Kite redirect: http://localhost:8080?request_token=xxx&status=success
     const params = new URLSearchParams(window.location.search);
     const requestToken = params.get('request_token');

@@ -17,6 +17,13 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'data-center',
+    canActivate: [authGuard],
+    children: [
+      { path: 'sector-mapping', loadComponent: () => import('./features/sector-mapping/sector-mapping').then(m => m.SectorMappingComponent) }
+    ]
+  },
+  {
     path: 'sector-flow',
     canActivate: [authGuard],
     loadComponent: () => import('./features/sector-flow/sector-flow').then(m => m.SectorFlowComponent)

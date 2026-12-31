@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     public DbSet<StockFundamental> StockFundamentals { get; set; }
     public DbSet<Screener> Screeners { get; set; }
     public DbSet<ScreenerStrategy> ScreenerStrategies { get; set; }
+    public DbSet<StockSectorMapping> StockSectorMappings { get; set; }
     public DbSet<SectorFlowReport> SectorFlowReports { get; set; }
     public DbSet<SectorFlowSnapshot> SectorFlowSnapshots { get; set; }
 
@@ -24,6 +25,14 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<StockSectorMapping>(entity =>
+        {
+            entity.HasKey(mapping => mapping.Id);
+            entity.HasIndex(mapping => mapping.Symbol).IsUnique();
+            entity.Property(mapping => mapping.Sector).IsRequired();
+            entity.Property(mapping => mapping.Symbol).IsRequired();
+        });
 
         modelBuilder.Entity<SectorFlowReport>(entity =>
         {

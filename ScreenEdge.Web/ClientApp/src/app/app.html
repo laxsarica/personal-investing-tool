@@ -9,6 +9,16 @@
         <a routerLink="/screener/jobs" routerLinkActive="active"><span class="nav-icon">↻</span><span>Jobs</span></a>
         <a routerLink="/portfolio" routerLinkActive="active"><span class="nav-icon">▤</span><span>Portfolio</span></a>
         <a routerLink="/sector-flow" routerLinkActive="active"><span class="nav-icon">◉</span><span>Sector Flow</span></a>
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle" [class.active]="isDataCenterRoute" [attr.aria-expanded]="dataCenterExpanded" (click)="toggleDataCenter()">
+            <span class="nav-icon">▦</span><span>Data Center</span><span class="nav-chevron" [class.open]="dataCenterExpanded">⌄</span>
+          </button>
+          @if (dataCenterExpanded) {
+            <div class="nav-submenu">
+              <a routerLink="/data-center/sector-mapping" routerLinkActive="active"><span>Sector Mapping</span></a>
+            </div>
+          }
+        </div>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-note">Personal investing workspace<br>Market data and research tools</div>

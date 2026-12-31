@@ -1,0 +1,69 @@
+<section class="mapping-page">
+  <header class="page-heading">
+    <div>
+      <div class="eyebrow">DATA CENTER</div>
+      <h1>Sector Mapping</h1>
+      <p>Assign stock symbols from your stock master to the 24 FPI SectorFlow categories.</p>
+    </div>
+    <div class="mapping-count"><strong>{{ mappings.length }}</strong><span>mapped stocks</span></div>
+  </header>
+
+  <section class="mapping-panel" aria-labelledby="mapping-form-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="mapping-form-title">{{ editingId === null ? 'Add stock mapping' : 'Edit stock mapping' }}</h2>
+        <p>Symbols are checked against the distinct stock table before saving.</p>
+      </div>
+    </div>
+    <form class="mapping-form" (ngSubmit)="save()">
+      <label>
+        <span>Sector</span>
+        <select name="sector" [(ngModel)]="sector" required>
+          <option value="" disabled>Select a SectorFlow sector</option>
+          @for (item of sectors; track item) { <option [value]="item">{{ item }}</option> }
+        </select>
+      </label>
+      <label>
+        <span>Stock symbol</span>
+        <input name="symbol" [(ngModel)]="symbol" (input)="findStocks()" list="stock-symbol-options" placeholder="Search or enter NSE symbol" autocomplete="off" required>
+        <datalist id="stock-symbol-options">
+          @for (stock of stockOptions; track stock.symbol) { <option [value]="stock.symbol" [label]="stock.companyName"></option> }
+        </datalist>
+      </label>
+      <div class="form-actions">
+        <button class="primary-button" type="submit" [disabled]="saving || !sector || !symbol.trim()">{{ saving ? 'Saving…' : editingId === null ? 'Add mapping' : 'Save changes' }}</button>
+        @if (editingId !== null) { <button class="secondary-button" type="button" (click)="cancelEdit()">Cancel</button> }
+      </div>
+    </form>
+    @if (message) { <div class="notice success" role="status">{{ message }}</div> }
+    @if (error) { <div class="notice failure" role="alert">{{ error }}</div> }
+  </section>
+
+  <section class="mapping-panel table-panel" aria-labelledby="mapping-table-title">
+    <div class="table-heading">
+      <div>
+        <h2 id="mapping-table-title">Mapped stocks</h2>
+        <p>One sector per stock symbol. Saving an existing symbol changes its sector.</p>
+      </div>
+      <input class="table-search" type="search" [(ngModel)]="search" name="mappingSearch" placeholder="Search symbol or sector" aria-label="Search symbol or sector">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>STOCK SYMBOL</th><th>SECTOR</th><th class="actions-column">ACTIONS</th></tr></thead>
+        <tbody>
+          @if (loading) { <tr><td class="empty-row" colspan="3">Loading mappings…</td></tr> }
+          @else if (!filteredMappings.length) { <tr><td class="empty-row" colspan="3">{{ search ? 'No mappings match your search.' : 'No stocks mapped yet. Add the first mapping above.' }}</td></tr> }
+          @else {
+            @for (item of filteredMappings; track item.id) {
+              <tr>
+                <td><strong class="symbol">{{ item.symbol }}</strong></td>
+                <td>{{ item.sector }}</td>
+                <td class="row-actions"><button type="button" class="text-button" (click)="startEdit(item)">Edit</button><button type="button" class="text-button danger-button" (click)="remove(item)">Remove</button></td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
