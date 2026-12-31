@@ -19,10 +19,16 @@ public class AngelOnePortfolioProvider : IBrokerPortfolioProvider
     public Task<List<HoldingResponse>> GetHoldingsAsync()
     {
         var response = AngelOneApi.GetHolding(_creds.apiKey, _creds.accessToken);
-        if (response == null || !response.status || response.data == null)
-            return Task.FromResult(new List<HoldingResponse>());
-        
-        return Task.FromResult(response.data);
+        if (response == null)
+            throw new InvalidOperationException("Angel One did not return a holdings response.");
+
+        if (!response.status)
+            throw new InvalidOperationException(
+                string.IsNullOrWhiteSpace(response.message)
+                    ? "Angel One rejected the holdings request."
+                    : response.message);
+
+        return Task.FromResult(response.data ?? new List<HoldingResponse>());
     }
 
     public Task<List<PositionResponse>> GetPositionsAsync()
