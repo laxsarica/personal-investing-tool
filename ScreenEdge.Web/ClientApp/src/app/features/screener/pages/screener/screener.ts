@@ -5,13 +5,13 @@ import { ScreenerService } from '../../../../core/services/screener.service';
 import { ScreenerResult, StockFundamental, StockNewsItem, ScreenerStrategy } from '../../../../shared/models/screener.model';
 
 @Component({
-  selector: 'app-screener-dashboard',
+  selector: 'app-screener',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css'
+  templateUrl: './screener.html',
+  styleUrl: './screener.css'
 })
-export class DashboardComponent implements OnInit {
+export class ScreenerComponent implements OnInit {
   results: ScreenerResult[] = [];
   filteredResults: ScreenerResult[] = [];
   loading = false;
@@ -231,7 +231,7 @@ export class DashboardComponent implements OnInit {
   }
 
   formatPrice(price: number): string {
-    return price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `₹${price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 
   formatRsi(rsi: number): string {
