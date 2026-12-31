@@ -16,6 +16,8 @@ export class CatalystTrackerComponent implements OnInit {
   totalEvents = 0;
   uniqueStocks = 0;
   orderEvents = 0;
+  page = 1;
+  readonly pageSize = 50;
   search = '';
   eventType = '';
   from = '';
@@ -29,7 +31,7 @@ export class CatalystTrackerComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.error = '';
-    this.service.search({ eventType: this.eventType, search: this.search, from: this.from, to: this.to, pageSize: 200 }).subscribe({
+    this.service.search({ eventType: this.eventType, search: this.search, from: this.from, to: this.to, page: this.page, pageSize: this.pageSize }).subscribe({
       next: response => {
         this.events = response.items;
         this.totalEvents = response.totalEvents;
@@ -41,7 +43,13 @@ export class CatalystTrackerComponent implements OnInit {
     });
   }
 
-  clearFilters(): void { this.search = ''; this.eventType = ''; this.from = ''; this.to = ''; this.load(); }
+  get totalPages(): number { return Math.max(1, Math.ceil(this.totalEvents / this.pageSize)); }
+  get rangeStart(): number { return this.totalEvents ? (this.page - 1) * this.pageSize + 1 : 0; }
+  get rangeEnd(): number { return Math.min(this.page * this.pageSize, this.totalEvents); }
+  applyFilters(): void { this.page = 1; this.load(); }
+  previousPage(): void { if (this.page > 1) { this.page--; this.load(); } }
+  nextPage(): void { if (this.page < this.totalPages) { this.page++; this.load(); } }
+  clearFilters(): void { this.search = ''; this.eventType = ''; this.from = ''; this.to = ''; this.page = 1; this.load(); }
   symbols(event: CatalystEvent): string { return event.stocks.map(stock => stock.symbol).join(', ') || '—'; }
   sectorsLabel(event: CatalystEvent): string { return event.stocks.map(stock => stock.sector).join(', '); }
   ratio(event: CatalystEvent): number | null { return event.stocks.find(stock => stock.orderToRevenuePercent !== null)?.orderToRevenuePercent ?? null; }
