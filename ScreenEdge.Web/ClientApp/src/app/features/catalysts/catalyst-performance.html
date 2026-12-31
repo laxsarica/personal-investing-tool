@@ -1,5 +1,5 @@
 <section class="catalyst-page">
-  <header class="page-heading"><div><div class="eyebrow">RESEARCH DATA</div><h1>Catalyst Performance</h1><p>Stock returns after each mapped catalyst, using completed trading-day observations.</p></div><a class="secondary-button" routerLink="/data-center/catalysts">Back to tracker</a></header>
+  <header class="page-heading"><div><div class="eyebrow">RESEARCH DATA</div><h1>Catalyst Performance</h1><p>Stock returns after each mapped catalyst, using completed trading-day observations.</p></div><a class="secondary-button" routerLink="/catalysts">Back to tracker</a></header>
   <section class="data-panel">
     <div class="panel-heading"><div><h2>Average cumulative return</h2><p>Each completed catalyst-to-stock observation contributes once; pending periods are excluded.</p></div></div>
     <div class="average-grid">
@@ -15,15 +15,19 @@
     </div>
     @if (error) { <div class="notice failure" role="alert">{{ error }}</div> }
     <div class="table-wrap">
-      <table><thead><tr><th>SYMBOL</th><th>CATALYST</th><th>DATE</th><th>1D</th><th>7D</th><th>30D</th><th>90D</th><th>BASE PRICE DATE</th></tr></thead>
+      <table class="performance-table"><thead><tr><th>SYMBOL</th><th>CATALYST</th><th>DATE</th><th>1D</th><th>7D</th><th>30D</th><th>90D</th><th>BASE PRICE DATE</th></tr></thead>
         <tbody>
           @if (loading) { <tr><td class="empty-row" colspan="8">Loading performance…</td></tr> }
           @else if (!rows.length) { <tr><td class="empty-row" colspan="8">No mapped catalyst records yet.</td></tr> }
-          @else { @for (row of rows; track row.stock.symbol + row.event.id) {
+          @else { @for (row of visibleRows; track row.stock.symbol + row.event.id) {
             <tr><td><strong>{{ row.stock.symbol }}</strong><small>{{ row.stock.sector }}</small></td><td>{{ row.event.title }}</td><td>{{ dateLabel(row.event.announcementDate) }}</td><td [class]="tone(row.stock.performance?.return1D)">{{ pct(row.stock.performance?.return1D) }}</td><td [class]="tone(row.stock.performance?.return7D)">{{ pct(row.stock.performance?.return7D) }}</td><td [class]="tone(row.stock.performance?.return30D)">{{ pct(row.stock.performance?.return30D) }}</td><td [class]="tone(row.stock.performance?.return90D)">{{ pct(row.stock.performance?.return90D) }}</td><td>{{ row.stock.performance?.basePriceDate ?? 'Pending' }}</td></tr>
           } }
         </tbody>
       </table>
+    </div>
+    <div class="pagination" aria-label="Catalyst performance pages">
+      <span>Showing {{ rangeStart }}–{{ rangeEnd }} of {{ rows.length }}</span>
+      <div><button type="button" class="secondary-button" (click)="previousPage()" [disabled]="page <= 1">Previous</button><span class="page-indicator">Page {{ page }} of {{ totalPages }}</span><button type="button" class="secondary-button" (click)="nextPage()" [disabled]="page >= totalPages">Next</button></div>
     </div>
   </section>
   <p class="research-note">Returns are cumulative observations for historical analysis, not evidence of causation or a trading signal.</p>

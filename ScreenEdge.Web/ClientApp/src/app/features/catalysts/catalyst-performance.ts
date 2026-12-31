@@ -13,11 +13,13 @@ interface PerformanceRow { event: CatalystEvent; stock: CatalystStock; }
 })
 export class CatalystPerformanceComponent implements OnInit {
   rows: PerformanceRow[] = [];
+  page = 1;
+  readonly pageSize = 50;
   loading = true;
   error = '';
   constructor(private service: CatalystsService) {}
   ngOnInit(): void {
-    this.service.search({ pageSize: 200 }).subscribe({
+    this.service.searchAll().subscribe({
       next: result => {
         this.rows = result.items.flatMap(event => event.stocks.map(stock => ({ event, stock })));
         this.loading = false;
@@ -25,6 +27,15 @@ export class CatalystPerformanceComponent implements OnInit {
       error: () => { this.error = 'Could not load catalyst performance.'; this.loading = false; }
     });
   }
+  get visibleRows(): PerformanceRow[] {
+    const start = (this.page - 1) * this.pageSize;
+    return this.rows.slice(start, start + this.pageSize);
+  }
+  get totalPages(): number { return Math.max(1, Math.ceil(this.rows.length / this.pageSize)); }
+  get rangeStart(): number { return this.rows.length ? (this.page - 1) * this.pageSize + 1 : 0; }
+  get rangeEnd(): number { return Math.min(this.page * this.pageSize, this.rows.length); }
+  previousPage(): void { if (this.page > 1) this.page--; }
+  nextPage(): void { if (this.page < this.totalPages) this.page++; }
   average(key: 'return1D' | 'return7D' | 'return30D' | 'return90D'): number | null {
     const values = this.rows.map(row => row.stock.performance?.[key]).filter((value): value is number => value !== null && value !== undefined);
     return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
