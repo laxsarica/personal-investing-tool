@@ -72,6 +72,8 @@
     <div class="table-container">
       @if (loadingHoldings) {
         <div class="loading"><i class="ri-loader-4-line"></i> Loading holdings...</div>
+      } @else if (holdingsError) {
+        <div class="holdings-error" role="alert">{{ holdingsError }}</div>
       } @else {
         <table class="holdings-table">
           <thead>
@@ -87,7 +89,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (h of holdings; track h.symboltoken) {
+            @for (h of holdings; track h.exchange + ':' + h.tradingsymbol) {
               <tr>
                 <td><strong>{{ h.tradingsymbol }}</strong></td>
                 <td class="text-col">{{ h.exchange }}</td>

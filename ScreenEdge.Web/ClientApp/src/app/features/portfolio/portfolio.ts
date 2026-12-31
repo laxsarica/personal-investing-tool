@@ -20,6 +20,7 @@ export class PortfolioComponent implements OnInit {
   funds: FundDetail | null = null;
 
   loadingHoldings = false;
+  holdingsError: string | null = null;
   loadingPositions = false;
   loadingFunds = false;
   isKiteAuthenticated = false;
@@ -48,9 +49,18 @@ export class PortfolioComponent implements OnInit {
 
   loadHoldings(): void {
     this.loadingHoldings = true;
+    this.holdingsError = null;
+    this.holdings = [];
     this.portfolioService.getHoldings(this.selectedBroker).subscribe({
-      next: (data) => { this.holdings = data; this.loadingHoldings = false; },
-      error: () => { this.loadingHoldings = false; }
+      next: (data) => {
+        this.holdings = data ?? [];
+        this.loadingHoldings = false;
+      },
+      error: (error) => {
+        this.holdings = [];
+        this.holdingsError = error?.error?.message ?? `Unable to load holdings from ${this.selectedBroker}.`;
+        this.loadingHoldings = false;
+      }
     });
   }
 
