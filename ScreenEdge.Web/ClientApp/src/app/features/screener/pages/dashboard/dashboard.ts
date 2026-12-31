@@ -231,7 +231,7 @@ export class DashboardComponent implements OnInit {
   }
 
   formatPrice(price: number): string {
-    return price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `₹${price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 
   formatRsi(rsi: number): string {
