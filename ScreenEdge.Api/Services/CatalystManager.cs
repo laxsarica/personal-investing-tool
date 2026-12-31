@@ -89,7 +89,7 @@ public sealed class CatalystManager(AppDbContext dbContext)
             .Include(item => item.StockMappings).ThenInclude(stock => stock.Performance)
             .ToListAsync(cancellationToken);
         return new CatalystSearchResponse(totalEvents, uniqueStocks, orderEvents, page, pageSize,
-            events.Select(ToDto).ToList());
+            events.Select(item => ToDto(item)).ToList());
     }
 
     public async Task<IReadOnlyList<CatalystEventDto>> GetHistoryAsync(string symbol, CancellationToken cancellationToken)
