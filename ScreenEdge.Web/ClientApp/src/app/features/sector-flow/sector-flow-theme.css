@@ -9,3 +9,5 @@
 .sector-table th:nth-child(6),.sector-table td:nth-child(6){width:13%;text-align:center}
 .sector-table .spark{justify-content:center}
 .sector-table .sector-cell>div{min-width:0}
+
+.matrix thead th:not(:first-child):not(:last-child){min-width:96px;white-space:normal;line-height:1.25}
