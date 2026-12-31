@@ -30,7 +30,7 @@ public partial class AddCatalystTracking : Migration
                 risks = table.Column<string>(type: "text", nullable: true),
                 created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 idempotency_key = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false)
-            }, constraints: table => table.PrimaryKey("pk_catalyst_events", x => x.id));
+            }, constraints: table => table.PrimaryKey("PK_catalyst_events", x => x.id));
 
         migrationBuilder.CreateTable(
             name: "catalyst_stock_mapping",
@@ -47,8 +47,8 @@ public partial class AddCatalystTracking : Migration
                 beneficiary_type = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false)
             }, constraints: table =>
             {
-                table.PrimaryKey("pk_catalyst_stock_mapping", x => x.id);
-                table.ForeignKey("fk_catalyst_stock_mapping_catalyst_events_catalyst_id", x => x.catalyst_id, "catalyst_events", "id", onDelete: ReferentialAction.Cascade);
+                table.PrimaryKey("PK_catalyst_stock_mapping", x => x.id);
+                table.ForeignKey("FK_catalyst_stock_mapping_catalyst_events_catalyst_id", x => x.catalyst_id, "catalyst_events", "id", onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -70,13 +70,13 @@ public partial class AddCatalystTracking : Migration
                 last_updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
             }, constraints: table =>
             {
-                table.PrimaryKey("pk_catalyst_performance", x => x.id);
-                table.ForeignKey("fk_catalyst_performance_catalyst_stock_mapping_mapping_id", x => x.mapping_id, "catalyst_stock_mapping", "id", onDelete: ReferentialAction.Cascade);
+                table.PrimaryKey("PK_catalyst_performance", x => x.id);
+                table.ForeignKey("FK_catalyst_performance_catalyst_stock_mapping_mapping_id", x => x.mapping_id, "catalyst_stock_mapping", "id", onDelete: ReferentialAction.Cascade);
             });
 
-        migrationBuilder.CreateIndex("ix_catalyst_events_idempotency_key", "catalyst_events", "idempotency_key", unique: true);
-        migrationBuilder.CreateIndex("ix_catalyst_stock_mapping_catalyst_id_symbol", "catalyst_stock_mapping", new[] { "catalyst_id", "symbol" }, unique: true);
-        migrationBuilder.CreateIndex("ix_catalyst_performance_mapping_id", "catalyst_performance", "mapping_id", unique: true);
+        migrationBuilder.CreateIndex("IX_catalyst_events_idempotency_key", "catalyst_events", "idempotency_key", unique: true);
+        migrationBuilder.CreateIndex("IX_catalyst_stock_mapping_catalyst_id_symbol", "catalyst_stock_mapping", new[] { "catalyst_id", "symbol" }, unique: true);
+        migrationBuilder.CreateIndex("IX_catalyst_performance_mapping_id", "catalyst_performance", "mapping_id", unique: true);
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
