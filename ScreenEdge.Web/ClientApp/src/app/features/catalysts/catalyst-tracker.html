@@ -1,7 +1,7 @@
 <section class="catalyst-page">
   <header class="page-heading">
     <div><div class="eyebrow">RESEARCH DATA</div><h1>NebulaFund Catalyst Tracker</h1><p>Track verified orders, policy developments, and NSE listing events with their mapped companies.</p></div>
-    <a class="secondary-button" routerLink="/data-center/catalysts/performance">View performance →</a>
+    <a class="secondary-button" routerLink="/catalysts/performance">View performance →</a>
   </header>
 
   <div class="metric-grid">
@@ -17,7 +17,7 @@
       <select [(ngModel)]="eventType" name="eventType" aria-label="Event type"><option value="">All event types</option><option value="ORDER">Order</option><option value="POLICY">Policy</option><option value="NSE_LISTING">NSE listing</option></select>
       <input type="date" [(ngModel)]="from" name="from" aria-label="From date">
       <input type="date" [(ngModel)]="to" name="to" aria-label="To date">
-      <button class="primary-button" type="button" (click)="load()">Apply</button>
+      <button class="primary-button" type="button" (click)="applyFilters()">Apply</button>
       <button class="plain-button" type="button" (click)="clearFilters()">Clear</button>
     </div>
     @if (error) { <div class="notice failure" role="alert">{{ error }}</div> }
@@ -31,6 +31,10 @@
           } }
         </tbody>
       </table>
+    </div>
+    <div class="pagination" aria-label="Catalyst event pages">
+      <span>Showing {{ rangeStart }}–{{ rangeEnd }} of {{ totalEvents }}</span>
+      <div><button type="button" class="secondary-button" (click)="previousPage()" [disabled]="page <= 1">Previous</button><span class="page-indicator">Page {{ page }} of {{ totalPages }}</span><button type="button" class="secondary-button" (click)="nextPage()" [disabled]="page >= totalPages">Next</button></div>
     </div>
   </section>
   <p class="research-note">Research records only. A catalyst is not a buy or sell recommendation.</p>
