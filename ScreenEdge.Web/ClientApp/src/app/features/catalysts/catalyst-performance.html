@@ -8,6 +8,11 @@
       <article><span>30 trading days</span><strong [class]="tone(average('return30D'))">{{ pct(average('return30D')) }}</strong></article>
       <article><span>90 trading days</span><strong [class]="tone(average('return90D'))">{{ pct(average('return90D')) }}</strong></article>
     </div>
+    <div class="average-chart" role="img" aria-label="Average cumulative return by completed trading-day period">
+      @for (item of averageItems; track item.label) {
+        <div class="chart-row"><span>{{ item.label }}</span><div class="chart-track"><i [class.negative]="(item.value ?? 0) < 0" [style.width.%]="chartWidth(item.value)"></i></div><strong [class]="tone(item.value)">{{ pct(item.value) }}</strong></div>
+      }
+    </div>
     @if (error) { <div class="notice failure" role="alert">{{ error }}</div> }
     <div class="table-wrap">
       <table><thead><tr><th>SYMBOL</th><th>CATALYST</th><th>DATE</th><th>1D</th><th>7D</th><th>30D</th><th>90D</th><th>BASE PRICE DATE</th></tr></thead>
