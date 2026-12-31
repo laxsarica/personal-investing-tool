@@ -11,7 +11,7 @@ export const routes: Routes = [
     path: 'screener',
     canActivate: [authGuard],
     children: [
-      { path: '', loadComponent: () => import('./features/screener/pages/dashboard/dashboard').then(m => m.DashboardComponent) },
+      { path: '', loadComponent: () => import('./features/screener/pages/screener/screener').then(m => m.ScreenerComponent) },
       { path: 'history', redirectTo: '/data-center/history', pathMatch: 'full' },
       { path: 'jobs', redirectTo: '/data-center/jobs', pathMatch: 'full' },
     ]
