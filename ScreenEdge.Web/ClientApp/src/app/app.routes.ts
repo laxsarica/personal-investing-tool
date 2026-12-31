@@ -21,8 +21,8 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: 'sector-mapping', loadComponent: () => import('./features/sector-mapping/sector-mapping').then(m => m.SectorMappingComponent) },
-      { path: 'catalysts', loadComponent: () => import('./features/catalysts/catalyst-tracker').then(m => m.CatalystTrackerComponent) },
-      { path: 'catalysts/performance', loadComponent: () => import('./features/catalysts/catalyst-performance').then(m => m.CatalystPerformanceComponent) }
+      { path: 'catalysts/performance', loadComponent: () => import('./features/catalysts/catalyst-performance').then(m => m.CatalystPerformanceComponent) },
+      { path: 'catalysts', loadComponent: () => import('./features/catalysts/catalyst-tracker').then(m => m.CatalystTrackerComponent) }
     ]
   },
   {
