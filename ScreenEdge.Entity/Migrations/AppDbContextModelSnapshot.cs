@@ -56,6 +56,63 @@ namespace ScreenEdge.Entity.Migrations
                     b.ToTable("DistinctStocks");
                 });
 
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.CatalystEvent", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<DateTimeOffset>("AnnouncementDate").HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly?>("EffectiveDate").HasColumnType("date");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Description").HasColumnType("text");
+                    b.Property<string>("EarningsImpact").HasColumnType("text");
+                    b.Property<string>("EventStage").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("EventType").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("IdempotencyKey").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)");
+                    b.Property<decimal?>("OrderValue").HasPrecision(20, 2).HasColumnType("numeric(20,2)");
+                    b.Property<string>("Risks").HasColumnType("text");
+                    b.Property<string>("SourceType").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.Property<string>("SourceUrl").IsRequired().HasMaxLength(2048).HasColumnType("character varying(2048)");
+                    b.Property<string>("Title").IsRequired().HasColumnType("text");
+                    b.HasKey("Id");
+                    b.HasIndex("IdempotencyKey").IsUnique();
+                    b.ToTable("catalyst_events");
+                });
+
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.CatalystPerformance", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<DateOnly?>("BasePriceDate").HasColumnType("date");
+                    b.Property<decimal?>("BasePrice").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
+                    b.Property<DateTimeOffset?>("LastUpdatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<Guid>("MappingId").HasColumnType("uuid");
+                    b.Property<decimal?>("Price1D").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
+                    b.Property<decimal?>("Price7D").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
+                    b.Property<decimal?>("Price30D").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
+                    b.Property<decimal?>("Price90D").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
+                    b.Property<decimal?>("Return1D").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
+                    b.Property<decimal?>("Return7D").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
+                    b.Property<decimal?>("Return30D").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
+                    b.Property<decimal?>("Return90D").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
+                    b.HasKey("Id");
+                    b.HasIndex("MappingId").IsUnique();
+                    b.ToTable("catalyst_performance");
+                });
+
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.CatalystStockMapping", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<decimal?>("AnnualRevenue").HasPrecision(20, 2).HasColumnType("numeric(20,2)");
+                    b.Property<string>("BeneficiaryType").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.Property<Guid>("CatalystId").HasColumnType("uuid");
+                    b.Property<string>("ImpactDescription").HasColumnType("text");
+                    b.Property<decimal?>("OrderToRevenuePercent").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
+                    b.Property<string>("RevenuePeriod").HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<string>("Sector").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("Symbol").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.HasKey("Id");
+                    b.HasIndex("CatalystId", "Symbol").IsUnique();
+                    b.ToTable("catalyst_stock_mapping");
+                });
+
             modelBuilder.Entity("ScreenEdge.Entity.Entities.StockSectorMapping", b =>
                 {
                     b.Property<long>("Id")
@@ -174,6 +231,36 @@ namespace ScreenEdge.Entity.Migrations
                         .IsUnique();
 
                     b.ToTable("SectorFlowReports");
+                });
+
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.CatalystEvent", b =>
+                {
+                    b.HasMany("ScreenEdge.Entity.Entities.CatalystStockMapping", "StockMappings")
+                        .WithOne("CatalystEvent")
+                        .HasForeignKey("CatalystId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                    b.Navigation("StockMappings");
+                });
+
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.CatalystPerformance", b =>
+                {
+                    b.HasOne("ScreenEdge.Entity.Entities.CatalystStockMapping", "StockMapping")
+                        .WithOne("Performance")
+                        .HasForeignKey("ScreenEdge.Entity.Entities.CatalystPerformance", "MappingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                    b.Navigation("StockMapping");
+                });
+
+            modelBuilder.Entity("ScreenEdge.Entity.Entities.CatalystStockMapping", b =>
+                {
+                    b.HasOne("ScreenEdge.Entity.Entities.CatalystEvent", "CatalystEvent")
+                        .WithMany("StockMappings")
+                        .HasForeignKey("CatalystId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                    b.Navigation("CatalystEvent");
                 });
 
             modelBuilder.Entity("ScreenEdge.Entity.Entities.SectorFlowSnapshot", b =>

@@ -13,6 +13,9 @@ public class AppDbContext : DbContext
     public DbSet<Screener> Screeners { get; set; }
     public DbSet<ScreenerStrategy> ScreenerStrategies { get; set; }
     public DbSet<StockSectorMapping> StockSectorMappings { get; set; }
+    public DbSet<CatalystEvent> CatalystEvents { get; set; }
+    public DbSet<CatalystStockMapping> CatalystStockMappings { get; set; }
+    public DbSet<CatalystPerformance> CatalystPerformances { get; set; }
     public DbSet<SectorFlowReport> SectorFlowReports { get; set; }
     public DbSet<SectorFlowSnapshot> SectorFlowSnapshots { get; set; }
 
@@ -25,6 +28,67 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<CatalystEvent>(entity =>
+        {
+            entity.ToTable("catalyst_events");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(item => item.EventType).HasColumnName("event_type").HasMaxLength(50).IsRequired();
+            entity.Property(item => item.EventStage).HasColumnName("event_stage").HasMaxLength(50).IsRequired();
+            entity.Property(item => item.Title).HasColumnName("title").IsRequired();
+            entity.Property(item => item.Description).HasColumnName("description");
+            entity.Property(item => item.AnnouncementDate).HasColumnName("announcement_date").HasColumnType("timestamp with time zone");
+            entity.Property(item => item.EffectiveDate).HasColumnName("effective_date").HasColumnType("date");
+            entity.Property(item => item.OrderValue).HasColumnName("order_value").HasPrecision(20, 2);
+            entity.Property(item => item.SourceUrl).HasColumnName("source_url").HasMaxLength(2048).IsRequired();
+            entity.Property(item => item.SourceType).HasColumnName("source_type").HasMaxLength(30).IsRequired();
+            entity.Property(item => item.EarningsImpact).HasColumnName("earnings_impact");
+            entity.Property(item => item.Risks).HasColumnName("risks");
+            entity.Property(item => item.CreatedAt).HasColumnName("created_at").HasColumnType("timestamp with time zone");
+            entity.Property(item => item.IdempotencyKey).HasColumnName("idempotency_key").HasMaxLength(64).IsRequired();
+            entity.HasIndex(item => item.IdempotencyKey).IsUnique();
+            entity.HasMany(item => item.StockMappings).WithOne(item => item.CatalystEvent)
+                .HasForeignKey(item => item.CatalystId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CatalystStockMapping>(entity =>
+        {
+            entity.ToTable("catalyst_stock_mapping");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(item => item.CatalystId).HasColumnName("catalyst_id");
+            entity.Property(item => item.Symbol).HasColumnName("symbol").HasMaxLength(30).IsRequired();
+            entity.Property(item => item.Sector).HasColumnName("sector").HasMaxLength(100).IsRequired();
+            entity.Property(item => item.AnnualRevenue).HasColumnName("annual_revenue").HasPrecision(20, 2);
+            entity.Property(item => item.RevenuePeriod).HasColumnName("revenue_period").HasMaxLength(20);
+            entity.Property(item => item.OrderToRevenuePercent).HasColumnName("order_to_revenue_pct").HasPrecision(12, 4);
+            entity.Property(item => item.ImpactDescription).HasColumnName("impact_description");
+            entity.Property(item => item.BeneficiaryType).HasColumnName("beneficiary_type").HasMaxLength(30).IsRequired();
+            entity.HasIndex(item => new { item.CatalystId, item.Symbol }).IsUnique();
+            entity.HasOne(item => item.Performance).WithOne(item => item.StockMapping)
+                .HasForeignKey<CatalystPerformance>(item => item.MappingId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CatalystPerformance>(entity =>
+        {
+            entity.ToTable("catalyst_performance");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(item => item.MappingId).HasColumnName("mapping_id");
+            entity.Property(item => item.BasePriceDate).HasColumnName("base_price_date").HasColumnType("date");
+            entity.Property(item => item.BasePrice).HasColumnName("base_price").HasPrecision(18, 4);
+            entity.Property(item => item.Price1D).HasColumnName("price_1d").HasPrecision(18, 4);
+            entity.Property(item => item.Price7D).HasColumnName("price_7d").HasPrecision(18, 4);
+            entity.Property(item => item.Price30D).HasColumnName("price_30d").HasPrecision(18, 4);
+            entity.Property(item => item.Price90D).HasColumnName("price_90d").HasPrecision(18, 4);
+            entity.Property(item => item.Return1D).HasColumnName("return_1d").HasPrecision(12, 4);
+            entity.Property(item => item.Return7D).HasColumnName("return_7d").HasPrecision(12, 4);
+            entity.Property(item => item.Return30D).HasColumnName("return_30d").HasPrecision(12, 4);
+            entity.Property(item => item.Return90D).HasColumnName("return_90d").HasPrecision(12, 4);
+            entity.Property(item => item.LastUpdatedAt).HasColumnName("last_updated_at").HasColumnType("timestamp with time zone");
+            entity.HasIndex(item => item.MappingId).IsUnique();
+        });
 
         modelBuilder.Entity<StockSectorMapping>(entity =>
         {
