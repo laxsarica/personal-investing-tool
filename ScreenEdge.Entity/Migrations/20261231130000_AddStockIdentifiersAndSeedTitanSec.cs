@@ -31,6 +31,14 @@ public partial class AddStockIdentifiersAndSeedTitanSec : Migration
                 SELECT 1 FROM "DistinctStocks" WHERE UPPER("Symbol") = 'TITANSEC'
             );
             """);
+
+        migrationBuilder.Sql("""
+            INSERT INTO "StockSectorMappings" ("Symbol", "Sector")
+            SELECT 'TITANSEC', 'Financial Services'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM "StockSectorMappings" WHERE UPPER("Symbol") = 'TITANSEC'
+            );
+            """);
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
