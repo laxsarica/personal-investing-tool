@@ -1,0 +1,25 @@
+<section class="catalyst-page">
+  <header class="page-heading"><div><div class="eyebrow">RESEARCH DATA</div><h1>Catalyst Performance</h1><p>Stock returns after each mapped catalyst, using completed trading-day observations.</p></div><a class="secondary-button" routerLink="/data-center/catalysts">Back to tracker</a></header>
+  <section class="data-panel">
+    <div class="panel-heading"><div><h2>Average cumulative return</h2><p>Each completed catalyst-to-stock observation contributes once; pending periods are excluded.</p></div></div>
+    <div class="average-grid">
+      <article><span>1 trading day</span><strong [class]="tone(average('return1D'))">{{ pct(average('return1D')) }}</strong></article>
+      <article><span>7 trading days</span><strong [class]="tone(average('return7D'))">{{ pct(average('return7D')) }}</strong></article>
+      <article><span>30 trading days</span><strong [class]="tone(average('return30D'))">{{ pct(average('return30D')) }}</strong></article>
+      <article><span>90 trading days</span><strong [class]="tone(average('return90D'))">{{ pct(average('return90D')) }}</strong></article>
+    </div>
+    @if (error) { <div class="notice failure" role="alert">{{ error }}</div> }
+    <div class="table-wrap">
+      <table><thead><tr><th>SYMBOL</th><th>CATALYST</th><th>DATE</th><th>1D</th><th>7D</th><th>30D</th><th>90D</th><th>BASE PRICE DATE</th></tr></thead>
+        <tbody>
+          @if (loading) { <tr><td class="empty-row" colspan="8">Loading performance…</td></tr> }
+          @else if (!rows.length) { <tr><td class="empty-row" colspan="8">No mapped catalyst records yet.</td></tr> }
+          @else { @for (row of rows; track row.stock.symbol + row.event.id) {
+            <tr><td><strong>{{ row.stock.symbol }}</strong><small>{{ row.stock.sector }}</small></td><td>{{ row.event.title }}</td><td>{{ dateLabel(row.event.announcementDate) }}</td><td [class]="tone(row.stock.performance?.return1D)">{{ pct(row.stock.performance?.return1D) }}</td><td [class]="tone(row.stock.performance?.return7D)">{{ pct(row.stock.performance?.return7D) }}</td><td [class]="tone(row.stock.performance?.return30D)">{{ pct(row.stock.performance?.return30D) }}</td><td [class]="tone(row.stock.performance?.return90D)">{{ pct(row.stock.performance?.return90D) }}</td><td>{{ row.stock.performance?.basePriceDate ?? 'Pending' }}</td></tr>
+          } }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <p class="research-note">Returns are cumulative observations for historical analysis, not evidence of causation or a trading signal.</p>
+</section>
