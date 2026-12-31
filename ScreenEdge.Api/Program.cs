@@ -38,6 +38,9 @@ builder.Services.AddHttpClient<NsdlSectorFlowService>(client =>
     client.DefaultRequestHeaders.UserAgent.ParseAdd("ScreenEdge-sector-flow/1.0");
 });
 
+builder.Services.AddScoped<SectorMappingManager>();
+builder.Services.AddScoped<CatalystManager>();
+
 // Add Yahoo Finance service (uses static YahooFinanceApi library - no HttpClient needed)
 builder.Services.AddScoped<YahooFinanceService>();
 
