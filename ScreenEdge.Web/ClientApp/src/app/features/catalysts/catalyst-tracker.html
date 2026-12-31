@@ -27,7 +27,7 @@
           @if (loading) { <tr><td class="empty-row" colspan="6">Loading catalyst records…</td></tr> }
           @else if (!events.length) { <tr><td class="empty-row" colspan="6">No catalyst records yet. POST a verified event to the API to begin tracking.</td></tr> }
           @else { @for (event of events; track event.id) {
-            <tr><td><strong>{{ symbols(event) }}</strong><small>{{ event.stocks.map ? event.stocks.map(s => s.sector).join(', ') : '' }}</small></td><td><span class="type-pill">{{ event.eventType }}</span><small>{{ event.eventStage }}</small></td><td>{{ dateLabel(event.announcementDate) }}</td><td class="numeric">{{ orderCr(event) }}</td><td class="numeric">{{ ratio(event) === null ? '—' : (ratio(event) | number:'1.1-2') + '%' }}</td><td><a class="source-link" [href]="event.sourceUrl" target="_blank" rel="noopener noreferrer">{{ event.sourceType }} ↗</a></td></tr>
+            <tr><td><strong>{{ symbols(event) }}</strong><small>{{ sectorsLabel(event) }}</small></td><td><span class="type-pill">{{ event.eventType }}</span><small>{{ event.eventStage }}</small></td><td>{{ dateLabel(event.announcementDate) }}</td><td class="numeric">{{ orderCr(event) }}</td><td class="numeric">{{ ratio(event) === null ? '—' : (ratio(event) | number:'1.1-2') + '%' }}</td><td><a class="source-link" [href]="event.sourceUrl" target="_blank" rel="noopener noreferrer">{{ event.sourceType }} ↗</a></td></tr>
           } }
         </tbody>
       </table>
