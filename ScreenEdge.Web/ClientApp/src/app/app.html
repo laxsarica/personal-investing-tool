@@ -4,9 +4,7 @@
       <div class="app-brand"><span class="brand-mark">S</span><span>Screen<span>Edge</span></span></div>
       <div class="nav-label">Workspace</div>
       <nav class="app-nav" aria-label="Main navigation">
-        <a routerLink="/screener" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-icon">◫</span><span>Dashboard</span></a>
-        <a routerLink="/screener/history" routerLinkActive="active"><span class="nav-icon">◷</span><span>History</span></a>
-        <a routerLink="/screener/jobs" routerLinkActive="active"><span class="nav-icon">↻</span><span>Jobs</span></a>
+        <a routerLink="/screener" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-icon">◫</span><span>Screener</span></a>
         <a routerLink="/portfolio" routerLinkActive="active"><span class="nav-icon">▤</span><span>Portfolio</span></a>
         <a routerLink="/sector-flow" routerLinkActive="active"><span class="nav-icon">◉</span><span>Sector Flow</span></a>
         <a routerLink="/catalysts" routerLinkActive="active"><span class="nav-icon">✦</span><span>Catalyst Tracker</span></a>
@@ -17,6 +15,8 @@
           @if (dataCenterExpanded) {
             <div class="nav-submenu">
               <a routerLink="/data-center/sector-mapping" routerLinkActive="active"><span>Sector Mapping</span></a>
+              <a routerLink="/screener/history" routerLinkActive="active"><span class="nav-icon">◷</span><span>History</span></a>
+              <a routerLink="/screener/jobs" routerLinkActive="active"><span class="nav-icon">↻</span><span>Jobs</span></a>
             </div>
           }
         </div>
