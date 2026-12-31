@@ -384,3 +384,124 @@ a.news-title:hover {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* Screener layout: keep the filter rail visible while results scroll. */
+.screener-layout {
+  align-items: start;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: calc(100vh - 58px);
+}
+
+.screener-layout > .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: calc(100vh - 58px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  z-index: 4;
+}
+
+/* Match the Fortnight Matrix's compact, dark-header data grid. */
+.screener-layout .table-container {
+  min-width: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f7f9f8;
+  scrollbar-width: thin;
+}
+
+.screener-layout .screener-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: separate;
+  border-spacing: 3px 3px;
+  background: #f7f9f8;
+}
+
+.screener-layout .screener-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 11px 12px;
+  border: 1px solid #263542;
+  border-radius: 6px;
+  background: #152331;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .035em;
+  white-space: nowrap;
+}
+
+.screener-layout .screener-table thead th:first-child {
+  left: 0;
+  z-index: 3;
+}
+
+.screener-layout .screener-table tbody td {
+  padding: 11px 12px;
+  border: 1px solid #e2e8e5;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition: background-color .12s ease, border-color .12s ease;
+}
+
+.screener-layout .screener-table tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: 2px 0 5px rgba(21, 35, 49, .04);
+}
+
+.screener-layout .screener-table tbody tr:hover td,
+.screener-layout .screener-table tbody tr:hover td:first-child {
+  background: #eff8f3;
+  border-color: #c7e7d7;
+}
+
+.screener-layout .screener-table tbody tr.row-multi-hit td,
+.screener-layout .screener-table tbody tr.row-multi-hit td:first-child {
+  background: #fff8e8;
+}
+
+.screener-layout .screener-table th[sort-active],
+.screener-layout .screener-table th.sort-active {
+  color: #b7f0d1;
+}
+
+.screener-layout .screener-table tbody td:nth-child(n+6) {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1100px) {
+  .screener-layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .screener-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screener-layout > .sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    max-height: 46vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .screener-layout > .main-content {
+    width: 100%;
+  }
+}
