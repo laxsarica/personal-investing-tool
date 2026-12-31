@@ -399,7 +399,6 @@ a.news-title:hover {
   align-self: start;
   height: calc(100vh - 58px);
   overflow-y: auto;
-  overscroll-behavior: contain;
   scrollbar-width: thin;
   z-index: 4;
 }
