@@ -106,3 +106,14 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+
+.holdings-error {
+  margin: var(--space-4) var(--space-5);
+  padding: 12px 14px;
+  border: 1px solid #f2d9d7;
+  border-radius: var(--radius);
+  background: #fff3f2;
+  color: #a13f3c;
+  font-size: 12px;
+}
