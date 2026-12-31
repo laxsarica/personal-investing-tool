@@ -58,20 +58,20 @@ namespace ScreenEdge.Entity.Migrations
 
             modelBuilder.Entity("ScreenEdge.Entity.Entities.CatalystEvent", b =>
                 {
-                    b.Property<Guid>("Id").HasColumnType("uuid");
-                    b.Property<DateTimeOffset>("AnnouncementDate").HasColumnType("timestamp with time zone");
-                    b.Property<DateOnly?>("EffectiveDate").HasColumnType("date");
-                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
-                    b.Property<string>("Description").HasColumnType("text");
-                    b.Property<string>("EarningsImpact").HasColumnType("text");
-                    b.Property<string>("EventStage").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
-                    b.Property<string>("EventType").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
-                    b.Property<string>("IdempotencyKey").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)");
-                    b.Property<decimal?>("OrderValue").HasPrecision(20, 2).HasColumnType("numeric(20,2)");
-                    b.Property<string>("Risks").HasColumnType("text");
-                    b.Property<string>("SourceType").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
-                    b.Property<string>("SourceUrl").IsRequired().HasMaxLength(2048).HasColumnType("character varying(2048)");
-                    b.Property<string>("Title").IsRequired().HasColumnType("text");
+                    b.Property<Guid>("Id").HasColumnType("uuid").HasColumnName("id");
+                    b.Property<DateTimeOffset>("AnnouncementDate").HasColumnType("timestamp with time zone").HasColumnName("announcement_date");
+                    b.Property<DateOnly?>("EffectiveDate").HasColumnType("date").HasColumnName("effective_date");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone").HasColumnName("created_at");
+                    b.Property<string>("Description").HasColumnType("text").HasColumnName("description");
+                    b.Property<string>("EarningsImpact").HasColumnType("text").HasColumnName("earnings_impact");
+                    b.Property<string>("EventStage").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasColumnName("event_stage");
+                    b.Property<string>("EventType").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasColumnName("event_type");
+                    b.Property<string>("IdempotencyKey").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)").HasColumnName("idempotency_key");
+                    b.Property<decimal?>("OrderValue").HasPrecision(20, 2).HasColumnType("numeric(20,2)").HasColumnName("order_value");
+                    b.Property<string>("Risks").HasColumnType("text").HasColumnName("risks");
+                    b.Property<string>("SourceType").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)").HasColumnName("source_type");
+                    b.Property<string>("SourceUrl").IsRequired().HasMaxLength(2048).HasColumnType("character varying(2048)").HasColumnName("source_url");
+                    b.Property<string>("Title").IsRequired().HasColumnType("text").HasColumnName("title");
                     b.HasKey("Id");
                     b.HasIndex("IdempotencyKey").IsUnique();
                     b.ToTable("catalyst_events");
@@ -79,19 +79,19 @@ namespace ScreenEdge.Entity.Migrations
 
             modelBuilder.Entity("ScreenEdge.Entity.Entities.CatalystPerformance", b =>
                 {
-                    b.Property<Guid>("Id").HasColumnType("uuid");
-                    b.Property<DateOnly?>("BasePriceDate").HasColumnType("date");
-                    b.Property<decimal?>("BasePrice").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
-                    b.Property<DateTimeOffset?>("LastUpdatedAt").HasColumnType("timestamp with time zone");
-                    b.Property<Guid>("MappingId").HasColumnType("uuid");
-                    b.Property<decimal?>("Price1D").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
-                    b.Property<decimal?>("Price7D").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
-                    b.Property<decimal?>("Price30D").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
-                    b.Property<decimal?>("Price90D").HasPrecision(18, 4).HasColumnType("numeric(18,4)");
-                    b.Property<decimal?>("Return1D").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
-                    b.Property<decimal?>("Return7D").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
-                    b.Property<decimal?>("Return30D").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
-                    b.Property<decimal?>("Return90D").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
+                    b.Property<Guid>("Id").HasColumnType("uuid").HasColumnName("id");
+                    b.Property<DateOnly?>("BasePriceDate").HasColumnType("date").HasColumnName("base_price_date");
+                    b.Property<decimal?>("BasePrice").HasPrecision(18, 4).HasColumnType("numeric(18,4)").HasColumnName("base_price");
+                    b.Property<DateTimeOffset?>("LastUpdatedAt").HasColumnType("timestamp with time zone").HasColumnName("last_updated_at");
+                    b.Property<Guid>("MappingId").HasColumnType("uuid").HasColumnName("mapping_id");
+                    b.Property<decimal?>("Price1D").HasPrecision(18, 4).HasColumnType("numeric(18,4)").HasColumnName("price_1d");
+                    b.Property<decimal?>("Price7D").HasPrecision(18, 4).HasColumnType("numeric(18,4)").HasColumnName("price_7d");
+                    b.Property<decimal?>("Price30D").HasPrecision(18, 4).HasColumnType("numeric(18,4)").HasColumnName("price_30d");
+                    b.Property<decimal?>("Price90D").HasPrecision(18, 4).HasColumnType("numeric(18,4)").HasColumnName("price_90d");
+                    b.Property<decimal?>("Return1D").HasPrecision(12, 4).HasColumnType("numeric(12,4)").HasColumnName("return_1d");
+                    b.Property<decimal?>("Return7D").HasPrecision(12, 4).HasColumnType("numeric(12,4)").HasColumnName("return_7d");
+                    b.Property<decimal?>("Return30D").HasPrecision(12, 4).HasColumnType("numeric(12,4)").HasColumnName("return_30d");
+                    b.Property<decimal?>("Return90D").HasPrecision(12, 4).HasColumnType("numeric(12,4)").HasColumnName("return_90d");
                     b.HasKey("Id");
                     b.HasIndex("MappingId").IsUnique();
                     b.ToTable("catalyst_performance");
@@ -99,15 +99,15 @@ namespace ScreenEdge.Entity.Migrations
 
             modelBuilder.Entity("ScreenEdge.Entity.Entities.CatalystStockMapping", b =>
                 {
-                    b.Property<Guid>("Id").HasColumnType("uuid");
-                    b.Property<decimal?>("AnnualRevenue").HasPrecision(20, 2).HasColumnType("numeric(20,2)");
-                    b.Property<string>("BeneficiaryType").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
-                    b.Property<Guid>("CatalystId").HasColumnType("uuid");
-                    b.Property<string>("ImpactDescription").HasColumnType("text");
-                    b.Property<decimal?>("OrderToRevenuePercent").HasPrecision(12, 4).HasColumnType("numeric(12,4)");
-                    b.Property<string>("RevenuePeriod").HasMaxLength(20).HasColumnType("character varying(20)");
-                    b.Property<string>("Sector").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
-                    b.Property<string>("Symbol").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.Property<Guid>("Id").HasColumnType("uuid").HasColumnName("id");
+                    b.Property<decimal?>("AnnualRevenue").HasPrecision(20, 2).HasColumnType("numeric(20,2)").HasColumnName("annual_revenue");
+                    b.Property<string>("BeneficiaryType").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)").HasColumnName("beneficiary_type");
+                    b.Property<Guid>("CatalystId").HasColumnType("uuid").HasColumnName("catalyst_id");
+                    b.Property<string>("ImpactDescription").HasColumnType("text").HasColumnName("impact_description");
+                    b.Property<decimal?>("OrderToRevenuePercent").HasPrecision(12, 4).HasColumnType("numeric(12,4)").HasColumnName("order_to_revenue_pct");
+                    b.Property<string>("RevenuePeriod").HasMaxLength(20).HasColumnType("character varying(20)").HasColumnName("revenue_period");
+                    b.Property<string>("Sector").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasColumnName("sector");
+                    b.Property<string>("Symbol").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)").HasColumnName("symbol");
                     b.HasKey("Id");
                     b.HasIndex("CatalystId", "Symbol").IsUnique();
                     b.ToTable("catalyst_stock_mapping");
