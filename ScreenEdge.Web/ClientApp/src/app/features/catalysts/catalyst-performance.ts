@@ -29,6 +29,18 @@ export class CatalystPerformanceComponent implements OnInit {
     const values = this.rows.map(row => row.stock.performance?.[key]).filter((value): value is number => value !== null && value !== undefined);
     return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
   }
+  get averageItems(): Array<{ label: string; value: number | null }> {
+    return [
+      { label: '1D', value: this.average('return1D') },
+      { label: '7D', value: this.average('return7D') },
+      { label: '30D', value: this.average('return30D') },
+      { label: '90D', value: this.average('return90D') }
+    ];
+  }
+  chartWidth(value: number | null): number {
+    const max = Math.max(...this.averageItems.map(item => Math.abs(item.value ?? 0)), 1);
+    return value === null ? 0 : Math.min(Math.abs(value) / max * 46, 46);
+  }
   pct(value: number | null | undefined): string { return value === null || value === undefined ? '—' : `${value > 0 ? '+' : ''}${value.toFixed(2)}%`; }
   tone(value: number | null | undefined): string { return value === null || value === undefined || value === 0 ? '' : value > 0 ? 'gain' : 'loss'; }
   dateLabel(value: string): string { return new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
