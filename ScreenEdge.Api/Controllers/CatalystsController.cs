@@ -14,7 +14,7 @@ public sealed class CatalystsController(CatalystManager manager) : ControllerBas
         {
             var result = await manager.UpsertAsync(request, cancellationToken);
             return result.Created
-                ? Created($"/api/catalysts/{result.Event.Id}", result.Event)
+                ? StatusCode(StatusCodes.Status201Created, result.Event)
                 : Ok(result.Event);
         }
         catch (ArgumentException exception)
