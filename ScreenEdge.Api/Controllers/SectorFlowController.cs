@@ -1,11 +1,9 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ScreenEdge.Api.Services;
 
 namespace ScreenEdge.Api.Controllers;
 
 [ApiController]
-[Authorize]
 [Route("api/sector-flow")]
 public sealed class SectorFlowController(
     NsdlSectorFlowService sectorFlowService,
