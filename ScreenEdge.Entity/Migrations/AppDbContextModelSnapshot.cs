@@ -34,6 +34,12 @@ namespace ScreenEdge.Entity.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("BseCode")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Isin")
+                        .HasColumnType("text");
+
                     b.Property<string>("Exchange")
                         .IsRequired()
                         .HasColumnType("text");

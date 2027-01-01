@@ -44,7 +44,7 @@ public class InstrumentJsonModel
             return JsonSerializer.Deserialize<List<InstrumentJsonModel>>(streamReader.ReadToEnd());
     }
 
-    public static void DownloadOpenAPIScripMaster()
+    public static void DownloadOpenAPIScripMaster(bool forceRefresh = false)
     {
         string? entryAssemblyLocation = Assembly.GetEntryAssembly()?.Location;
         if (entryAssemblyLocation == null)
@@ -52,24 +52,33 @@ public class InstrumentJsonModel
 
         string directory = Path.Combine(Path.GetDirectoryName(entryAssemblyLocation) ?? string.Empty, "MasterData");
         string path = Path.Combine(directory, "OpenAPIScripMaster.json");
-        if (File.Exists(path) && new FileInfo(path).Length > 1000)
+        bool hasUsableMaster = File.Exists(path) && new FileInfo(path).Length > 1000;
+        bool masterIsFresh = hasUsableMaster &&
+            DateTime.UtcNow - File.GetLastWriteTimeUtc(path) < TimeSpan.FromHours(24);
+
+        if (!forceRefresh && masterIsFresh)
             return;
 
         try
         {
-            using (HttpClient httpClient = new HttpClient())
+            using (HttpClient httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) })
             {
-                HttpResponseMessage result1 = httpClient.GetAsync("https://margincalculator.angelbroking.com/OpenAPI_File/files/OpenAPIScripMaster.json").Result;
-                result1.EnsureSuccessStatusCode();
-                string result2 = result1.Content.ReadAsStringAsync().Result;
-                if (!Directory.Exists(directory))
-                    Directory.CreateDirectory(directory);
-                File.WriteAllText(path, result2);
+                HttpResponseMessage response = httpClient.GetAsync(
+                    "https://margincalculator.angelbroking.com/OpenAPI_File/files/OpenAPIScripMaster.json").Result;
+                response.EnsureSuccessStatusCode();
+                string content = response.Content.ReadAsStringAsync().Result;
+                if (content.Length <= 1000)
+                    throw new InvalidDataException("Angel One returned an empty or incomplete instrument master.");
+
+                Directory.CreateDirectory(directory);
+                string temporaryPath = path + ".tmp";
+                File.WriteAllText(temporaryPath, content);
+                File.Move(temporaryPath, path, overwrite: true);
             }
         }
         catch
         {
-            if (File.Exists(path) && new FileInfo(path).Length > 1000)
+            if (hasUsableMaster)
                 return;
             throw;
         }

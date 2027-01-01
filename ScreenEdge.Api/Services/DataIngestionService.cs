@@ -26,10 +26,13 @@ public class DataIngestionService
         _logger.LogInformation("Starting daily data sync from Angel One...");
         Stopwatch stopwatch = Stopwatch.StartNew();
         
-        InstrumentJsonModel.DownloadOpenAPIScripMaster();
+        InstrumentJsonModel.DownloadOpenAPIScripMaster(forceRefresh: true);
         var list = GetMasterData.GetAllNseEquity().OrderBy(o => o.token).ToList();
-        
-        _logger.LogInformation($"Found {list.Count} NSE Equity instruments. Fetching quotes...");
+
+        var addedStocks = await EnsureDistinctStocksAsync(list);
+        _logger.LogInformation(
+            "Found {InstrumentCount} NSE equity instruments and added {AddedStockCount} missing stock-master rows. Fetching quotes...",
+            list.Count, addedStocks);
         int totalInserted = 0;
         int batchSize = 50;
         int numBatches = list.Count / batchSize;
@@ -106,6 +109,52 @@ public class DataIngestionService
         string result = $"Successfully ingested {totalInserted} ticker records in {stopwatch.Elapsed.TotalMinutes:F2} minutes.";
         _logger.LogInformation(result);
         return result;
+    }
+
+    private async Task<int> EnsureDistinctStocksAsync(IReadOnlyCollection<InstrumentJsonModel> instruments)
+    {
+        var masterStocks = instruments
+            .Where(instrument =>
+                !string.IsNullOrWhiteSpace(instrument.symbol) &&
+                instrument.symbol.EndsWith("-EQ", StringComparison.OrdinalIgnoreCase))
+            .Select(instrument =>
+            {
+                var symbol = instrument.symbol[..^3].Trim().ToUpperInvariant();
+                return new
+                {
+                    Symbol = symbol,
+                    CompanyName = string.IsNullOrWhiteSpace(instrument.name) ? symbol : instrument.name.Trim()
+                };
+            })
+            .Where(instrument => !string.IsNullOrWhiteSpace(instrument.Symbol))
+            .GroupBy(instrument => instrument.Symbol, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToList();
+
+        var existingSymbols = _uow.DistinctStockRepository.Query()
+            .Select(stock => stock.Symbol)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var missingStocks = masterStocks
+            .Where(instrument => !existingSymbols.Contains(instrument.Symbol))
+            .Select(instrument => new DistinctStock
+            {
+                Symbol = instrument.Symbol,
+                CompanyName = instrument.CompanyName,
+                Exchange = "NSE",
+                TotalTradingDays = 0
+            })
+            .ToList();
+
+        if (missingStocks.Count == 0)
+        {
+            return 0;
+        }
+
+        await _uow.DistinctStockRepository.AddRangeAsync(missingStocks);
+        await _uow.CompleteAsync();
+
+        return missingStocks.Count;
     }
 
     public async Task<string> SyncHistoricalDataAsync(string symbol, DateTime fromDate)

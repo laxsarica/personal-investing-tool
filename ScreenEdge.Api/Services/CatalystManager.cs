@@ -13,7 +13,10 @@ public sealed record CatalystStockRequest(
     string? RevenuePeriod,
     decimal? OrderToRevenuePercent,
     string? ImpactDescription,
-    string? BeneficiaryType);
+    string? BeneficiaryType,
+    string? CompanyName = null,
+    string? BseCode = null,
+    string? Isin = null);
 
 public sealed record CreateCatalystRequest(
     string EventType,
@@ -148,9 +151,31 @@ public sealed class CatalystManager(AppDbContext dbContext)
         {
             var symbol = stockRequest.Symbol.Trim().ToUpperInvariant();
             if (string.IsNullOrWhiteSpace(symbol) || symbol.Length > 30) throw new ArgumentException("Each stock needs a valid symbol of at most 30 characters.");
-            var stock = await dbContext.DistinctStocks.AsNoTracking()
+            var stock = await dbContext.DistinctStocks
                 .SingleOrDefaultAsync(item => item.Symbol.ToUpper() == symbol, cancellationToken);
-            if (stock is null) throw new ArgumentException($"Stock symbol '{symbol}' was not found in the stock master.");
+            if (stock is null && eventType == "NSE_LISTING")
+            {
+                stock = new DistinctStock
+                {
+                    Symbol = symbol,
+                    CompanyName = string.IsNullOrWhiteSpace(stockRequest.CompanyName) ? symbol : stockRequest.CompanyName.Trim(),
+                    BseCode = stockRequest.BseCode?.Trim(),
+                    Isin = stockRequest.Isin?.Trim().ToUpperInvariant(),
+                    Exchange = "NSE",
+                    TotalTradingDays = 0
+                };
+                dbContext.DistinctStocks.Add(stock);
+            }
+            else if (stock is null)
+            {
+                throw new ArgumentException($"Stock symbol '{symbol}' was not found in the stock master.");
+            }
+            else if (eventType == "NSE_LISTING")
+            {
+                if (!string.IsNullOrWhiteSpace(stockRequest.CompanyName)) stock.CompanyName = stockRequest.CompanyName.Trim();
+                if (!string.IsNullOrWhiteSpace(stockRequest.BseCode)) stock.BseCode = stockRequest.BseCode.Trim();
+                if (!string.IsNullOrWhiteSpace(stockRequest.Isin)) stock.Isin = stockRequest.Isin.Trim().ToUpperInvariant();
+            }
             var sector = stockRequest.Sector?.Trim();
             if (string.IsNullOrWhiteSpace(sector))
                 sector = await dbContext.StockSectorMappings.AsNoTracking()
